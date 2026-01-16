@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pacific Admin - Seat Allocation</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* --- CSS Variables (pacific.css) --- */
+        :root {
+            --primary: #002147;
+            --primary-light: #003366;
+            --secondary: #D4AF37;
+            --text-main: #1f2937;
+            --text-gray: #6b7280;
+            --bg-body: #f9fafb;
+            --border: #e5e7eb;
+            --danger: #ef4444;
+            --header-h: 70px;
+
+            --font-head: 'Playfair Display', serif;
+            --font-body: 'Inter', sans-serif;
+
+            /* Page Specific Vars */
+            --indigo-600: #4f46e5;
+            --emerald-600: #059669;
+            --amber-500: #f59e0b;
+            --red-600: #dc2626;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-500: #64748b;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --grad-indigo-violet: linear-gradient(135deg, #6366f1, #7c3aed);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-body);
+        }
+
+        body {
+            padding-top: var(--header-h);
+            background: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        /* --- Header Styles --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-h);
+            background: white;
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        .nav-inner {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-head);
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 5px;
+            list-style: none;
+        }
+
+        .nav-link {
+            padding: 8px 16px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-radius: 4px;
+            transition: 0.2s;
+            display: inline-block;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(0, 33, 71, 0.05);
+            color: var(--primary);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .badge-dot {
+            position: absolute;
+            top: 0;
+            right: -2px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            display: inline-block;
+            font-weight: 500;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid transparent;
+            padding: 0.375rem 0.75rem;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            border-radius: 0.25rem;
+            transition: all 0.15s ease-in-out;
+        }
+
+        .btn-outline {
+            color: var(--primary);
+            border-color: var(--primary);
+            background: transparent;
+        }
+
+        .btn-outline:hover {
+            color: #fff;
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            border-radius: 0.2rem;
+        }
+
+        /* --- Main Content Container --- */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        /* --- Page Styles (Preserved) --- */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .sub-text {
+            font-size: 12px;
+            color: var(--text-gray);
+            font-weight: 500;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 4px;
+            font-family: var(--font-head);
+        }
+
+        .primary-btn {
+            background-color: var(--primary);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .primary-btn:hover {
+            background-color: #00152e;
+        }
+
+        .secondary-btn {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .secondary-btn:hover {
+            background: var(--bg-body);
+        }
+
+        .glass-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            font-family: var(--font-head);
+        }
+
+        .pill-indicator {
+            background: rgba(99, 102, 241, 0.1);
+            color: #6366f1;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Allocation Grid */
+        .allocation-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-gray);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-val {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: rgba(226, 232, 240, 0.7);
+            border-radius: 99px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 0.4s ease;
+        }
+
+        /* Color utils for progress */
+        .progress-low {
+            background: #10b981;
+        }
+
+        .progress-mid {
+            background: #f59e0b;
+        }
+
+        .progress-high {
+            background: #ef4444;
+        }
+
+        /* Table */
+        .table-modern {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-modern th {
+            text-align: left;
+            padding: 16px 24px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-gray);
+            background: rgba(255, 255, 255, 0.9);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table-modern td {
+            padding: 16px 24px;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Badges */
+        .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-pill.success {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .badge-pill.warn {
+            background: #fffbeb;
+            color: #d97706;
+        }
+
+        .badge-pill.neutral {
+            background: var(--slate-100);
+            color: var(--slate-500);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: white;
+            width: 100%;
+            max-width: 672px;
+            max-height: 80vh;
+            border-radius: 16px;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Rank Circle */
+        .rank-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--grad-indigo-violet);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2);
+        }
+
+        /* Lists */
+        ul.list-disc {
+            list-style-type: disc;
+            padding-left: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .allocation-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-menu {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="nav-inner">
+            <a href="index.html" class="logo">
+                <span>🏛️</span> Pacific Admissions
+            </a>
+
+            <ul class="nav-menu">
+                <li><a href="dashboard.html" class="nav-link" id="nav-dashboard">Dashboard</a></li>
+                <li><a href="applicants.html" class="nav-link" id="nav-applicants">Applicants</a></li>
+                <li><a href="meritlist.html" class="nav-link" id="nav-merit-list">Merit List</a></li>
+                <li><a href="seatallocation.html" class="nav-link active" id="nav-allocation">Allocation</a></li>
+                <li><a href="documents.html" class="nav-link" id="nav-documents">Verification</a></li>
+                <li><a href="settings.html" class="nav-link" id="nav-settings">Settings</a></li>
+            </ul>
+
+            <div class="user-menu">
+                <div class="notification-icon" title="Notifications">
+                    🔔 <span class="badge-dot"></span>
+                </div>
+                <div style="text-align: right; line-height: 1.2;">
+                    <div style="font-weight: 600; font-size: 0.9rem;" class="logo-text">Admin User</div>
+                    <div style="font-size: 0.75rem; color: var(--text-gray); text-transform: uppercase;">
+                        Administrator
+                    </div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="handleLogout()">
+                    Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="page-header">
+            <div>
+                <p class="sub-text">Live availability across departments</p>
+                <h1 class="page-title">Seat Allocation</h1>
+            </div>
+            <div style="display:flex; gap:12px;">
+                <button class="secondary-btn" id="refreshBtn" onclick="handleRefresh()">
+                    <i data-lucide="refresh-cw"></i> Refresh
+                </button>
+                <button onclick="openRulesModal()" class="secondary-btn">
+                    <i data-lucide="info" size="18"></i>
+                    View Allocation Rules
+                </button>
+            </div>
+        </div>
+
+        <!-- Department Summary Cards -->
+        <div class="allocation-grid" id="allocationGrid">
+            <!-- Cards Rendered by JS -->
+            <div style="grid-column: 1/-1; padding: 40px; text-align: center; color: var(--text-gray);">
+                Loading Live Stats...
+            </div>
+        </div>
+
+        <!-- Allocation Table -->
+        <div class="glass-card" style="overflow: hidden;">
+            <div
+                style="padding: 16px 24px; border-bottom: 1px solid rgba(255,255,255,0.4); display: flex; justify-content: space-between; align-items: center;">
+                <h2 class="section-title">Allocation Details</h2>
+                <div class="pill-indicator">Merit weighted</div>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Applicant Name</th>
+                            <th>Department</th>
+                            <th>Merit Score</th>
+                            <th>Seat Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allocationTableBody">
+                        <!-- Rows rendered by JS -->
+                    </tbody>
+                </table>
+            </div>
+            <!-- Pagination Controls -->
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-top: 1px solid var(--border); background: white;">
+                <div style="color: var(--text-gray); font-size: 0.9rem;">
+                    Showing page <span id="pageIndicator">1</span>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-outline btn-sm" onclick="changePage(-1)" id="prevBtn"
+                        disabled>Previous</button>
+                    <button class="btn btn-outline btn-sm" onclick="changePage(1)" id="nextBtn" disabled>Next</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Rules Modal -->
+    <div class="modal-overlay" id="rulesModal">
+        <div class="modal-card">
+            <div
+                style="padding: 24px; border-bottom: 1px solid var(--slate-200); display: flex; justify-content: space-between; align-items: center;">
+                <h2 class="section-title">Seat Allocation Rules</h2>
+                <div class="pill-indicator">Policy</div>
+            </div>
+
+            <div style="padding: 24px; display: flex; flex-direction: column; gap: 24px;">
+                <div>
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">Allocation Process</h3>
+                    <ul class="list-disc" style="font-size: 14px; color: var(--slate-600); line-height: 1.6;">
+                        <li>Seats are allocated based on merit list ranking</li>
+                        <li>Higher ranked candidates get priority for seat allocation</li>
+                        <li>Each department has a fixed number of seats</li>
+                        <li>Once department seats are full, remaining candidates are placed on waiting list</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">Eligibility Criteria</h3>
+                    <ul class="list-disc" style="font-size: 14px; color: var(--slate-600); line-height: 1.6;">
+                        <li>Documents must be verified before seat allocation</li>
+                        <li>Minimum entrance score: 70/100</li>
+                        <li>Minimum 12th grade marks: 75%</li>
+                        <li>Age limit: 18-25 years</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">Waiting List Policy</h3>
+                    <ul class="list-disc" style="font-size: 14px; color: var(--slate-600); line-height: 1.6;">
+                        <li>Waiting list is maintained for each department</li>
+                        <li>If allocated seat is vacated, next person on waiting list gets the seat</li>
+                        <li>Waiting list remains valid for current admission cycle only</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div
+                style="padding: 24px; border-top: 1px solid var(--slate-200); display: flex; justify-content: flex-end;">
+                <button onclick="closeRulesModal()" class="primary-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- API & State ---
+        const API_BASE = 'http://localhost:5000/api/admin/allocations';
+        let departmentStats = [];
+        let allocationList = [];
+        let currentPage = 1;
+        const itemsPerPage = 10;
+
+        // --- Init ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load Role Logic
+            const urlParams = new URLSearchParams(window.location.search);
+            const role = urlParams.get('role');
+            if (role) {
+                const links = ['nav-dashboard', 'nav-applicants', 'nav-merit-list', 'nav-allocation', 'nav-documents', 'nav-settings'];
+                links.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.href = `${el.href.split('?')[0]}?role=${role}`;
+                });
+                if (role === 'student') {
+                    document.title = 'Pacific Student - Seat Allocation';
+                    document.querySelector('.logo-text').textContent = 'Student View';
+                }
+            }
+
+            // Initial Data Fetch
+            fetchData();
+            lucide.createIcons();
+        });
+
+        async function handleRefresh() {
+            const btn = document.getElementById('refreshBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i data-lucide="loader-2" class="animate-spin"></i>';
+                lucide.createIcons();
+            }
+
+            await fetchData();
+
+            if (btn) {
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i data-lucide="refresh-cw"></i> Refresh';
+                    lucide.createIcons();
+                }, 500);
+            }
+        }
+
+        async function fetchData() {
+            try {
+                // Parallel Fetch
+                const [statsRes, listRes] = await Promise.all([
+                    fetch(`${API_BASE}/stats`),
+                    fetch(`${API_BASE}/list`)
+                ]);
+
+                if (statsRes.ok && listRes.ok) {
+                    departmentStats = await statsRes.json();
+                    allocationList = await listRes.json();
+
+                    renderGrid();
+                    renderTable();
+                } else {
+                    console.error('Failed to fetch allocation data');
+                    renderError();
+                }
+            } catch (err) {
+                console.error('API Connect Error:', err);
+                renderError();
+            }
+        }
+
+        function renderError() {
+            document.getElementById('allocationGrid').innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding:20px; color: #dc2626; background: #fee2e2; border-radius: 8px;">Connection to Allocation Engine Failed. Ensure Backend is Running on Port 5000.</div>`;
+        }
+
+        // --- Render Functions ---
+        function renderGrid() {
+            const container = document.getElementById('allocationGrid');
+            container.innerHTML = '';
+
+            departmentStats.forEach(dept => {
+                const fillPercent = dept.fillPercentage;
+                const progressClass = dept.progressWidth.replace('%', '') > 80 ? '#ef4444' : (dept.progressWidth.replace('%', '') > 50 ? '#f59e0b' : '#10b981');
+
+                const card = document.createElement('div');
+                card.className = 'glass-card';
+                card.style.padding = '24px';
+
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <h3 class="section-title">${dept.department}</h3>
+                        <div class="pill-indicator">${fillPercent}% filled</div>
+                    </div>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <div class="stat-row">
+                            <span class="stat-label">Total Seats</span>
+                            <span class="stat-val" style="color: var(--slate-900);">${dept.totalSeats}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label"><i data-lucide="check-circle" style="color: #059669; width: 16px;"></i> Allocated</span>
+                            <span class="stat-val" style="color: #059669;">${dept.allocated}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label"><i data-lucide="alert-circle" style="color: #f59e0b; width: 16px;"></i> Waiting List</span>
+                            <span class="stat-val" style="color: #f59e0b;">${dept.waitingList}</span>
+                        </div>
+                        <div class="stat-row" style="padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.4);">
+                            <span class="stat-val">Available</span>
+                            <span class="stat-val" style="color: ${dept.available > 0 ? '#4f46e5' : '#dc2626'};">${dept.available}</span>
+                        </div>
+                    </div>
+
+                    <div class="progress-track">
+                        <div class="progress-bar" style="width: ${dept.progressWidth}; background-color: ${progressClass};"></div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('allocationTableBody');
+            tbody.innerHTML = '';
+
+            const totalItems = allocationList.length;
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+            if (currentPage < 1) currentPage = 1;
+            if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const paginatedData = allocationList.slice(start, end);
+
+            // Update Controls
+            document.getElementById('pageIndicator').innerText = `${currentPage} of ${totalPages || 1}`;
+            document.getElementById('prevBtn').disabled = currentPage === 1;
+            document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+
+            if (paginatedData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:var(--text-gray);">No data available</td></tr>`;
+                return;
+            }
+
+            paginatedData.forEach((row, index) => {
+                const tr = document.createElement('tr');
+                tr.style.backgroundColor = index % 2 === 0 ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.5)';
+
+                // Logic to check allocation capability (Simplified for UI state)
+                const isAllocated = row.status === 'ALLOCATED';
+
+                // Status Badge Logic
+                let badgeClass = 'neutral';
+                let badgeText = 'Not Allocated';
+                if (isAllocated) { badgeClass = 'success'; badgeText = 'Allocated'; }
+                else if (row.status === 'WAITLISTED') { badgeClass = 'warn'; badgeText = 'Waitlist'; }
+
+                // Button State
+                const btnStyle = isAllocated ? 'background: var(--slate-200); color: #94a3b8; cursor: not-allowed; border: none;' : '';
+                const btnText = isAllocated ? 'Allocated' : 'Allocate Seat';
+                // Only enable click if NOT allocated
+                const onClick = !isAllocated ? `onclick="handleManualAllocation(${row.id})"` : '';
+
+                tr.innerHTML = `
+                    <td><div class="rank-circle">${row.rank}</div></td>
+                    <td style="font-weight: 600; color: var(--slate-900);">${row.full_name}</td>
+                    <td style="color: var(--slate-600);">${row.department_name}</td>
+                    <td style="font-weight: 600; color: var(--slate-900);">${row.merit_score}</td>
+                    <td><span class="badge-pill ${badgeClass}">${badgeText}</span></td>
+                    <td>
+                        <button class="primary-btn" style="padding: 8px 16px; font-size: 14px; ${btnStyle}" ${isAllocated ? 'disabled' : ''} ${onClick}>
+                            ${btnText}
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            lucide.createIcons();
+        }
+
+        function changePage(delta) {
+            currentPage += delta;
+            renderTable();
+        }
+        async function handleManualAllocation(id) {
+            if (!confirm(`Are you sure you want to manually allocate a seat to Applicant #${id}?`)) return;
+
+            try {
+                const res = await fetch(`${API_BASE}/manual`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ applicantId: id })
+                });
+
+                if (res.ok) {
+                    // Optimistic update
+                    allocationList = allocationList.map(item => {
+                        if (item.id === id) return { ...item, status: 'ALLOCATED' };
+                        return item;
+                    });
+                    renderTable();
+                    alert('Seat Allocated Successfully!');
+                } else {
+                    alert('Failed to allocate seat.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Connection Error');
+            }
+        }
+
+        // --- Modal Interactions ---
+        function openRulesModal() {
+            document.getElementById('rulesModal').classList.add('active');
+        }
+
+        function closeRulesModal() {
+            document.getElementById('rulesModal').classList.remove('active');
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+
+</html>

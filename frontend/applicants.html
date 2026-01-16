@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pacific Admin - Applicant Management</title>
+
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Socket.io -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+    <!-- Global Layout -->
+    <link rel="stylesheet" href="css/pacific.css">
+    <script src="js/header.js"></script>
+
+    <style>
+        /* Note: Global variables and header styles are now in css/pacific.css */
+
+        /* --- Global Layout --- */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+
+        /* --- Page Title & Actions --- */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 24px;
+        }
+
+        .title-group h1 {
+            font-family: var(--font-head);
+            font-size: 2rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .title-group p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: var(--radius);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--text-muted);
+        }
+
+        /* --- Advanced Search Facet --- */
+        .facet-bar {
+            background: var(--bg-surface);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            display: flex;
+            gap: 20px;
+            align-items: flex-end;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .field-group label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .input-icon-wrap {
+            position: relative;
+        }
+
+        .input-icon-wrap i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+            background: white;
+            transition: border 0.2s;
+        }
+
+        .has-icon {
+            padding-left: 38px;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary);
+        }
+
+        /* --- Data Grid (Sticky & Virtual Scroll Sim) --- */
+        .grid-container {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .grid-header {
+            display: grid;
+            grid-template-columns: 120px 2.5fr 1.5fr 1fr 1fr 1fr 100px;
+            background: #F1F5F9;
+            border-bottom: 1px solid var(--border);
+            padding: 14px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .col-head {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+
+        .grid-body {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .grid-row {
+            display: grid;
+            grid-template-columns: 120px 2.5fr 1.5fr 1fr 1fr 1fr 100px;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+            transition: background 0.15s;
+        }
+
+        .grid-row:hover {
+            background: #F8FAFC;
+        }
+
+        .grid-row:last-child {
+            border-bottom: none;
+        }
+
+        /* Column Styles */
+        .col-id {
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .col-id:hover {
+            color: var(--primary);
+        }
+
+        .col-id i {
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .col-id:hover i {
+            opacity: 1;
+        }
+
+        .col-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #E2E8F0;
+            object-fit: cover;
+        }
+
+        .user-info h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .user-info p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .bg-dept {
+            background: #EEF2FF;
+            color: #4338CA;
+            border: 1px solid #C7D2FE;
+        }
+
+        .col-score {
+            font-weight: 600;
+            color: var(--text-main);
+            position: relative;
+            cursor: help;
+            width: fit-content;
+        }
+
+        .tooltip {
+            visibility: hidden;
+            background: #1E293B;
+            color: white;
+            text-align: center;
+            border-radius: 4px;
+            padding: 6px 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.2s;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            font-weight: 400;
+        }
+
+        .col-score:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Doc Status */
+        .st-verified {
+            color: var(--success-text);
+            background: var(--success-bg);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .st-query {
+            color: var(--danger-text);
+            background: var(--danger-bg);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .st-pending {
+            color: var(--warning-text);
+            background: var(--warning-bg);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        /* App Status */
+        .app-st {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: #F1F5F9;
+            color: var(--text-muted);
+        }
+
+        .as-admitted {
+            background: #DCFCE7;
+            color: #166534;
+        }
+
+        /* Actions */
+        .actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            padding: 4px;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .icon-btn:hover {
+            background: #E2E8F0;
+            color: var(--primary);
+        }
+
+        /* Manual Entry Row Style */
+        .row-offline {
+            background: #FFF7ED;
+        }
+
+        .row-offline:hover {
+            background: #FFEDD5;
+        }
+
+        .audit-flag {
+            font-size: 0.7rem;
+            color: #EA580C;
+            display: block;
+            margin-top: 2px;
+        }
+
+        /* --- Modal --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(2px);
+        }
+
+        .modal {
+            background: white;
+            width: 500px;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.15s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .audit-warning {
+            background: #FFF7ED;
+            border: 1px solid #FED7AA;
+            color: #9A3412;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        /* --- Pagination --- */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header injected by js/header.js -->
+    <header id="global-header"></header>
+
+    <div class="container">
+
+        <div class="page-header">
+            <div class="title-group">
+                <h1>Applicant Management</h1>
+                <p>Manage, search, and verify student applications for the Fall 2025 Cycle.</p>
+            </div>
+            <div style="display:flex; gap:12px;">
+                <button class="btn btn-outline" id="refreshBtn" onclick="handleRefresh()">
+                    <i data-lucide="refresh-cw"></i> Refresh
+                </button>
+                <button class="btn btn-primary" onclick="openModal()">
+                    <i data-lucide="user-plus"></i> Manual Entry
+                </button>
+            </div>
+        </div>
+
+        <!-- 1. Advanced Search & Filtering Engine -->
+        <div class="facet-bar">
+            <!-- Search -->
+            <div class="field-group" style="flex: 2;">
+                <label>Smart Search</label>
+                <div class="input-icon-wrap">
+                    <i data-lucide="search" width="18"></i>
+                    <input type="text" id="search-input" class="has-icon"
+                        placeholder="Search by Name, Email, or UUID (Fuzzy Match enabled)" onkeyup="debounceSearch()">
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="field-group">
+                <label>Department</label>
+                <select id="filter-dept" onchange="fetchApplicants()">
+                    <option value="">All Departments</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Mechanical">Mechanical Engineering</option>
+                    <option value="Civil">Civil Engineering</option>
+                </select>
+            </div>
+
+            <div class="field-group">
+                <label>Doc Status</label>
+                <select id="filter-status" onchange="fetchApplicants()">
+                    <option value="">Any Status</option>
+                    <option value="VERIFIED">Verified</option>
+                    <option value="QUERY_RAISED">Query Raised</option>
+                    <option value="PENDING">Pending</option>
+                </select>
+            </div>
+
+            <div class="field-group" style="max-width: 120px;">
+                <label>Min Score</label>
+                <input type="number" id="filter-score" placeholder="0-100" onchange="fetchApplicants()">
+            </div>
+        </div>
+
+        <!-- 2. The Data Grid -->
+        <div class="grid-container">
+            <div class="grid-header">
+                <div class="col-head">ID</div>
+                <div class="col-head">Applicant</div>
+                <div class="col-head">Applied For</div>
+                <div class="col-head">Merit Score</div>
+                <div class="col-head">Doc Status</div>
+                <div class="col-head">App Status</div>
+                <div class="col-head" style="text-align: right;">Actions</div>
+            </div>
+
+            <div class="grid-body" id="applicants-grid">
+                <!-- Content will be loaded dynamically via API -->
+                <div style="padding: 40px; text-align: center; color: var(--text-muted);">
+                    <i data-lucide="loader-2" class="animate-spin" width="24"></i>
+                    <p style="margin-top: 10px;">Connecting to Live Socket...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="pagination">
+            <span id="meta-info">Loading telemetry...</span>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn btn-outline" onclick="changePage(-1)">Previous</button>
+                <button class="btn btn-outline" onclick="changePage(1)">Next</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 3. Manual Entry Modal -->
+    <div class="modal-overlay" id="entryModal">
+        <div class="modal">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 24px;">
+                <h2 style="font-family: var(--font-head); color: var(--primary);">Manual Walk-in Entry</h2>
+                <button class="icon-btn" onclick="closeModal()"><i data-lucide="x"></i></button>
+            </div>
+
+            <form id="manualForm">
+                <div style="display: grid; gap: 16px;">
+                    <div class="field-group">
+                        <label>Candidate Name</label>
+                        <input type="text" id="m_fullname" placeholder="Full Name per ID Proof" required>
+                    </div>
+                    <div class="field-group">
+                        <label>Department</label>
+                        <select id="m_dept">
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Mechanical">Mechanical</option>
+                            <option value="Civil">Civil</option>
+                        </select>
+                    </div>
+
+                    <div style="margin-top: 8px;">
+                        <label
+                            style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 500;">
+                            <input type="checkbox" id="m_bypass" style="width: auto;">
+                            Bypass Payment (Cash Received)
+                        </label>
+                    </div>
+                </div>
+
+                <div class="audit-warning">
+                    <i data-lucide="alert-triangle" width="20" style="flex-shrink: 0;"></i>
+                    <span>
+                        <strong>Audit Flag Enabled:</strong> This record will be marked as 'OFFLINE_ENTRY'.
+                        Strict data integrity rules apply.
+                    </span>
+                </div>
+
+                <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. Manage Applicant Modal -->
+    <div class="modal-overlay" id="manageModal">
+        <div class="modal" style="width: 600px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 24px; align-items: center;">
+                <div>
+                    <h2 style="font-family: var(--font-head); color: var(--primary); margin-bottom: 4px;"
+                        id="manageTitle">Applicant Details</h2>
+                    <span id="manageId"
+                        style="font-family:monospace; font-size: 12px; color: var(--text-muted);"></span>
+                </div>
+                <button class="icon-btn" onclick="closeManageModal()"><i data-lucide="x"></i></button>
+            </div>
+
+            <form id="manageForm">
+                <input type="hidden" id="manage_app_id">
+
+                <!-- Read Only Info -->
+                <div
+                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; background: var(--bg-surface); padding: 16px; border-radius: 8px;">
+                    <div>
+                        <label
+                            style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Full
+                            Name</label>
+                        <div id="v_name" style="font-weight: 600;">-</div>
+                    </div>
+                    <div>
+                        <label
+                            style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Email</label>
+                        <div id="v_email">-</div>
+                    </div>
+                    <div>
+                        <label
+                            style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Department</label>
+                        <div id="v_dept">-</div>
+                    </div>
+                    <div>
+                        <label
+                            style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Applied
+                            Date</label>
+                        <div id="v_date">-</div>
+                    </div>
+                </div>
+
+                <!-- Editable Fields -->
+                <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--text-main);">
+                    Administrative Actions</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div class="field-group">
+                        <label>Application Status</label>
+                        <select id="e_status" disabled>
+                            <option value="SUBMITTED">Submitted</option>
+                            <option value="UNDER_REVIEW">Under Review</option>
+                            <option value="ALLOCATED">Allocated</option>
+                            <option value="ADMITTED">Admitted</option>
+                            <option value="REJECTED">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label>Merit Score (Normalized)</label>
+                        <input type="number" id="e_score" placeholder="0-100" step="0.01" disabled>
+                    </div>
+                </div>
+
+                <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+                    <button type="button" class="btn btn-outline" onclick="closeManageModal()">Close</button>
+                    <button type="submit" class="btn btn-primary" id="manageSaveBtn" style="display: none;">Save
+                        Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api/admin/applicants';
+        let currentPage = 1;
+
+        async function handleRefresh() {
+            const btn = document.getElementById('refreshBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i data-lucide="loader-2" class="animate-spin"></i>';
+                lucide.createIcons();
+            }
+
+            await fetchApplicants();
+
+            if (btn) {
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i data-lucide="refresh-cw"></i> Refresh';
+                    lucide.createIcons();
+                }, 500);
+            }
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchApplicants();
+            lucide.createIcons();
+
+            // Real-time Sync
+            const socket = io('http://localhost:5000');
+            socket.on('refresh_applicants', () => {
+                console.log('⚡ Real-time update received');
+                fetchApplicants(); // Auto-refresh grid
+            });
+        });
+
+        // 1. Fetch Logic
+        async function fetchApplicants(params = {}) {
+            const grid = document.getElementById('applicants-grid');
+            const metaInfo = document.getElementById('meta-info');
+
+            // Build Query String
+            const url = new URL(API_URL);
+            url.searchParams.append('page', currentPage);
+            url.searchParams.append('limit', 20);
+
+            // Search Input
+            const searchVal = document.getElementById('search-input')?.value;
+            if (searchVal) url.searchParams.append('search', searchVal);
+
+            const deptVal = document.getElementById('filter-dept')?.value;
+            if (deptVal) url.searchParams.append('department', deptVal);
+
+            const statusVal = document.getElementById('filter-status')?.value;
+            if (statusVal) url.searchParams.append('doc_status', statusVal);
+
+            const scoreVal = document.getElementById('filter-score')?.value;
+            if (scoreVal) url.searchParams.append('min_score', scoreVal);
+
+            try {
+                const res = await fetch(url);
+                if (!res.ok) {
+                    // Pass specific error text if possible
+                    throw new Error(`Server Error: ${res.status} ${res.statusText}`);
+                }
+                const json = await res.json();
+
+                if (json.data && json.data.length > 0) {
+                    renderRows(json.data);
+                    metaInfo.innerText = `Showing page ${json.meta.page}`;
+                } else {
+                    grid.innerHTML = `<div style="padding:40px; text-align:center; color:var(--text-muted);">No applicants found matching your criteria.</div>`;
+                    metaInfo.innerText = 'No records';
+                }
+            } catch (err) {
+                console.error("API Error", err);
+
+                let errorMsg = `<strong>Connection Error</strong><br>Could not connect to backend at ${API_URL}.<br>Ensure 'node server.js' is running on port 5000.`;
+
+                if (err.message.includes("500") || err.message.includes("503")) {
+                    errorMsg = `<strong>Database Error</strong><br>The Backend is running, but cannot reach the Database.<br>Please ensure your <strong>MongoDB</strong> service is active.`;
+                }
+
+                grid.innerHTML = `<div style="padding:20px; text-align:center; color:red; background:#FEF2F2; border-radius:8px; border:1px solid #FCA5A5;">
+                    ${errorMsg}
+                </div>`;
+            }
+        }
+
+        // 2. Render Logic
+        function renderRows(data) {
+            const grid = document.getElementById('applicants-grid');
+            grid.innerHTML = '';
+
+            data.forEach(row => {
+                const isOffline = row.is_offline;
+                const rowClass = isOffline ? 'grid-row row-offline' : 'grid-row';
+                const idIcon = isOffline ? `<i data-lucide="zap" width="12" color="#EA580C"></i>` : `<i data-lucide="copy" width="12"></i>`;
+                const auditText = isOffline ? `<span class="audit-flag">Source: Counter Entry</span>` : '';
+
+                // Status Badges
+                let statusBadge = `<span class="st-pending">Pending</span>`;
+                if (row.doc_status === 'VERIFIED') statusBadge = `<span class="st-verified"><i data-lucide="check" width="10"></i> Verified</span>`;
+                if (row.doc_status === 'REJECTED') statusBadge = `<span class="st-query">Rejected</span>`;
+
+                let appStatus = `<span class="app-st">${(row.application_status || 'SUBMITTED').replace('_', ' ')}</span>`;
+                if (row.application_status === 'ADMITTED') appStatus = `<span class="app-st as-admitted">Admitted</span>`;
+                if (row.application_status === 'ALLOCATED') appStatus = `<span class="app-st" style="background:#dbeafe;color:#1e40af;">Allocated</span>`;
+
+                const html = `
+                <div class="${rowClass}">
+                    <div class="col-id" onclick="copyId('${row.application_id}')" title="Click to Copy">
+                         ${(row.application_id || '').slice(0, 8)}... ${idIcon}
+                    </div>
+                    <div class="col-user">
+                        <img src="https://ui-avatars.com/api/?name=${row.first_name}+${row.last_name}&background=random" class="avatar">
+                        <div class="user-info">
+                            <h4>${row.first_name} ${row.last_name || ''}</h4>
+                            <p>${row.email}</p>
+                            ${auditText}
+                        </div>
+                    </div>
+                    <div><span class="badge bg-dept">${row.department || 'General'}</span></div>
+                    <div class="col-score">
+                        ${row.entrance_score === null || row.entrance_score === undefined ?
+                        '<span style="font-size:0.8em; color:var(--text-muted); font-style:italic;">Not Attempted</span>' :
+                        row.entrance_score + '%'}
+                        <span class="tooltip">Entrance Score</span>
+                    </div>
+                    <div>${statusBadge}</div>
+                    <div>${appStatus}</div>
+                    <div class="actions">
+                        <button class="icon-btn" title="View" onclick="viewApplicant('${row.application_id}')"><i data-lucide="eye" width="16"></i></button>
+                    </div>
+                </div>
+                `;
+                grid.innerHTML += html;
+            });
+
+            // Re-init icons for new DOM
+            lucide.createIcons();
+        }
+
+        // 3. Search Debounce
+        let timeout;
+        function debounceSearch() {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => {
+                currentPage = 1;
+                fetchApplicants();
+            }, 300);
+        }
+
+        // 4. Manual Entry Submit
+        document.getElementById('manualForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                fullName: document.getElementById('m_fullname').value,
+                department: document.getElementById('m_dept').value,
+                bypassPayment: document.getElementById('m_bypass').checked
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/manual`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    alert('Walk-in Record Created Successfully');
+                    closeModal();
+                    fetchApplicants(); // Refresh list
+                }
+            } catch (err) {
+                alert('Error creating record');
+            }
+        });
+
+        // Utils
+        const modal = document.getElementById('entryModal');
+        function openModal() { modal.classList.add('active'); }
+        function closeModal() { modal.classList.remove('active'); }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        function copyId(id) {
+            navigator.clipboard.writeText(id);
+        }
+
+        // 5. Manage Applicant Logic
+        const manageModal = document.getElementById('manageModal');
+
+        function closeManageModal() {
+            manageModal.classList.remove('active');
+        }
+
+        async function fetchDetails(id) {
+            const res = await fetch(`${API_URL}/${id}`);
+            if (!res.ok) throw new Error('Failed to fetch details');
+            return await res.json();
+        }
+
+        async function viewApplicant(id) {
+            console.log('Viewing applicant:', id);
+            try {
+                const data = await fetchDetails(id);
+                populateManageModal(data, false);
+                manageModal.classList.add('active');
+            } catch (e) {
+                console.error(e);
+                alert('Error fetching applicant details: ' + e.message);
+            }
+        }
+
+        async function editApplicant(id) {
+            console.log('Editing applicant:', id);
+            try {
+                const data = await fetchDetails(id);
+                populateManageModal(data, true);
+                manageModal.classList.add('active');
+            } catch (e) {
+                console.error(e);
+                alert('Error fetching applicant details: ' + e.message);
+            }
+        }
+
+        // Expose to global scope for inline onclicks
+        window.viewApplicant = viewApplicant;
+        window.editApplicant = editApplicant;
+        window.closeManageModal = closeManageModal;
+
+        function populateManageModal(data, isEdit) {
+            document.getElementById('manageTitle').innerText = isEdit ? 'Edit Applicant' : 'Applicant Details';
+            document.getElementById('manageId').innerText = data.application_id;
+            document.getElementById('manage_app_id').value = data.application_id;
+
+            // View Info
+            document.getElementById('v_name').innerText = `${data.first_name} ${data.last_name}`;
+            document.getElementById('v_email').innerText = data.email;
+            document.getElementById('v_dept').innerText = data.department;
+            document.getElementById('v_date').innerText = new Date(data.created_at).toLocaleDateString();
+
+            // Edit Fields
+            const statusInput = document.getElementById('e_status');
+            const scoreInput = document.getElementById('e_score');
+            const saveBtn = document.getElementById('manageSaveBtn');
+
+            statusInput.value = data.application_status;
+            scoreInput.value = data.evaluation_score || 0;
+
+            if (isEdit) {
+                statusInput.disabled = false;
+                scoreInput.disabled = false;
+                saveBtn.style.display = 'block';
+            } else {
+                statusInput.disabled = true;
+                scoreInput.disabled = true;
+                saveBtn.style.display = 'none';
+            }
+        }
+
+        // Handle Save
+        document.getElementById('manageForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('manage_app_id').value;
+            const status = document.getElementById('e_status').value;
+            const score = document.getElementById('e_score').value;
+
+            try {
+                // Update Status
+                await fetch(`${API_URL}/${id}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+
+                // Update Score
+                await fetch(`${API_URL}/${id}/evaluation`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ score: parseFloat(score), type: 'Entrance', exam_date: new Date() })
+                });
+
+                alert('Applicant Updated Successfully');
+                closeManageModal();
+                fetchApplicants(); // Refresh Grid
+            } catch (err) {
+                console.error(err);
+                alert('Failed to update applicant');
+            }
+        });
+
+        function changePage(delta) {
+            currentPage += delta;
+            if (currentPage < 1) currentPage = 1;
+            fetchApplicants();
+        }
+    </script>
+</body>
+
+</html>

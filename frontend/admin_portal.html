@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pacific Institute - Portal Access</title>
+    <style>
+        /* --- CSS Variables & Base Styles (Shared from pacific.css) --- */
+        :root {
+            --primary: #002147;
+            --secondary: #D4AF37;
+            --text-gray: #4b5563;
+            --font-body: system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-body);
+        }
+
+        body {
+            color: #1f2937;
+            line-height: 1.5;
+        }
+
+        /* --- Generic Form & Button Styles --- */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: var(--primary);
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #00152e;
+            transform: translateY(-1px);
+        }
+
+        .w-full {
+            width: 100%;
+        }
+
+        /* --- Component Specific Styles (From your React code) --- */
+        .login-layout {
+            height: 100vh;
+            /* Using placeholder image instead of local 'banner.png' */
+            background: linear-gradient(rgba(0, 33, 71, 0.85), rgba(0, 33, 71, 0.7)), url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 2000;
+        }
+
+        .login-box {
+            width: 400px;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+
+        .mb-6 {
+            margin-bottom: 1.5rem;
+        }
+
+        .mt-2 {
+            margin-top: 0.5rem;
+        }
+
+        .mt-3 {
+            margin-top: 0.75rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-layout">
+        <div class="login-box">
+            <div class="text-center mb-4">
+                <span style="font-size: 2.5rem;">🛡️</span>
+                <h2 style="margin-top: 10px;">Admin Portal</h2>
+                <p style="color: var(--text-gray); font-size: 0.9rem;">Pacific Institute of Technology</p>
+            </div>
+
+            <form id="loginForm">
+                <!-- Role selection removed as this is now Admin Only -->
+                <input type="hidden" id="roleInput" value="admin">
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="emailInput" placeholder="admin@pacific.edu" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="passwordInput" placeholder="Enter your password" required />
+                </div>
+
+                <button class="btn btn-primary w-full" style="justify-content: center; padding: 12px;" type="submit">
+                    Secure Admin Login
+                </button>
+            </form>
+
+            <div class="text-center mt-3" style="font-size: 0.9rem;">
+                <a href="index.html" style="color: var(--text-gray); text-decoration: none;">
+                    &larr; Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check for role passed in URL (simulating useLocation state)
+        // Example: login.html?role=admin
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const preselectedRole = urlParams.get('role');
+            if (preselectedRole) {
+                const selectElement = document.getElementById('roleInput');
+                // Ensure the value exists in options before setting
+                if ([...selectElement.options].some(o => o.value === preselectedRole)) {
+                    selectElement.value = preselectedRole;
+                }
+            }
+        });
+
+        const form = document.getElementById('loginForm');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Capture state
+            const role = document.getElementById('roleInput').value;
+            const email = document.getElementById('emailInput').value;
+            const password = document.getElementById('passwordInput').value;
+
+            console.log('Logging in with:', { role, email, password });
+
+            // Simulate onLogin prop and Navigate
+            // In a real app, you would validate credentials here
+
+            // Simulating navigate('/dashboard')
+            // Using window.location.href to redirect
+            if (role === 'student') {
+                window.location.href = 'student_dashboard.html';
+            } else {
+                window.location.href = 'dashboard.html?role=' + role;
+            }
+
+            // Note: If you don't have a dashboard.html, you can change this 
+            // to just alert("Login Successful!") for testing.
+        });
+    </script>
+</body>
+
+</html>

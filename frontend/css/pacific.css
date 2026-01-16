@@ -1,0 +1,183 @@
+/* --- Pacific Design System --- */
+:root {
+    --primary: #0F172A;
+    --primary-light: #1E293B;
+    --secondary: #D4AF37;
+    --bg-body: #F8FAFC;
+    --bg-surface: #FFFFFF;
+    --border: #E2E8F0;
+    --text-main: #334155;
+    --text-muted: #64748B;
+    --danger: #EF4444;
+    --success: #10B981;
+    --warning: #F59E0B;
+    --header-h: 70px;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --radius: 8px;
+    --font-head: 'Playfair Display', serif;
+    --font-body: 'Inter', sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: var(--font-body);
+}
+
+body {
+    background: var(--bg-body);
+    color: var(--text-main);
+    padding-top: var(--header-h);
+}
+
+/* --- Unified Header --- */
+header#global-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--header-h);
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    box-shadow: var(--shadow-sm);
+}
+
+.gh-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-head);
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 1.25rem;
+    text-decoration: none;
+}
+
+.gh-nav {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+}
+
+.gh-nav a {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    transition: color 0.2s;
+}
+
+.gh-nav a:hover,
+.gh-nav a.active {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.gh-nav a.active::after {
+    content: '';
+    position: absolute;
+    bottom: -24px;
+    /* Align with header bottom */
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--primary);
+}
+
+.gh-user {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.gh-icon-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border-radius: 50%;
+    transition: all 0.2s;
+}
+
+.gh-icon-btn:hover {
+    background: #F1F5F9;
+    color: var(--primary);
+}
+
+.gh-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: var(--danger);
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    min-width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid white;
+}
+
+.gh-user-info {
+    text-align: right;
+    line-height: 1.2;
+}
+
+.gh-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--primary);
+}
+
+.gh-role {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.gh-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #E2E8F0;
+    object-fit: cover;
+}
+
+.gh-logout {
+    background: none;
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.2s;
+    margin-left: 12px;
+}
+
+.gh-logout:hover {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 1024px) {
+    .gh-nav {
+        display: none;
+    }
+}

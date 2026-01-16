@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pacific Admin - Dashboard</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Global Layout -->
+    <link rel="stylesheet" href="css/pacific.css">
+    <script src="js/header.js"></script>
+
+    <style>
+        /* Local Page Styles Only */
+        /* Note: Variables are now in css/pacific.css */
+
+        /* Layout */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: var(--font-head);
+        }
+
+        .page-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .kpi-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .kpi-title {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .kpi-trend {
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        .trend-up {
+            color: var(--success);
+        }
+
+        .trend-down {
+            color: var(--danger);
+        }
+
+        /* Charts Section */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .chart-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: var(--font-head);
+        }
+
+        /* Activity Feed */
+        .feed-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .feed-item {
+            display: flex;
+            gap: 12px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .feed-item:last-child {
+            border-bottom: none;
+        }
+
+        .feed-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #EEF2FF;
+            color: #4F46E5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .feed-content h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .feed-content p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Helper utils */
+        .btn-outline {
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 6px 16px;
+            border-radius: 4px;
+            background: transparent;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        @media (max-width: 1024px) {
+            .kpi-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header injected by js/header.js -->
+    <header id="global-header"></header>
+
+    <main class="container">
+        <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+                <h1 class="page-title">Command Center</h1>
+                <p class="page-desc">Real-time overview of the Admission Cycle 2025</p>
+            </div>
+            <button class="btn-outline" id="refreshBtn" onclick="handleRefresh()"
+                style="display: flex; gap: 8px; align-items: center;">
+                <i data-lucide="refresh-cw"></i> Refresh
+            </button>
+        </div>
+
+        <!-- 1. KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-title">Total Applicants</div>
+                <div class="kpi-value" id="kpi-applicants">--</div>
+                <div class="kpi-trend trend-up" id="trend-applicants">Connecting...</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Seats Allocated</div>
+                <div class="kpi-value" id="kpi-allocated">--</div>
+                <div class="kpi-trend" id="trend-allocated" style="color: #4F46E5;">Fill Rate: --%</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Pending Documents</div>
+                <div class="kpi-value" id="kpi-docs">--</div>
+                <div class="kpi-trend trend-down" id="trend-docs">Action Required</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Rejection Rate</div>
+                <div class="kpi-value" id="kpi-rejected">--</div>
+                <div class="kpi-trend" id="trend-rejected">Automated</div>
+            </div>
+        </div>
+
+        <!-- 2. Charts -->
+        <div class="charts-grid">
+            <!-- Demand Bar Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">Demand vs Capacity</h3>
+                    <select style="padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px;">
+                        <option>All Departments</option>
+                    </select>
+                </div>
+                <div style="height: 300px;">
+                    <canvas id="demandChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Allocation Doughnut -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">Seat Status</h3>
+                </div>
+                <div style="height: 200px; display: flex; justify-content: center;">
+                    <canvas id="allocationChart"></canvas>
+                </div>
+                <div style="margin-top: 20px; font-size: 0.85rem; color: var(--text-gray); text-align: center;">
+                    Real-time seat utilization across all departments.
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Activity Feed -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3 class="chart-title">Live Activity Feed</h3>
+                <div style="font-size: 0.8rem; color: var(--success); display: flex; align-items: center; gap: 4px;">
+                    <span
+                        style="width: 8px; height: 8px; background: var(--success); border-radius: 50%; display: inline-block;"></span>
+                    Live
+                </div>
+            </div>
+            <div class="feed-list" id="activity-feed">
+                <!-- Items injected here -->
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Auto-detect backend URL. Supports file://, localhost:3000, etc.
+        const API_ROOT = (window.location.hostname === 'localhost' && window.location.port === '5000')
+            ? ''
+            : 'http://localhost:5000';
+        const API_BASE = `${API_ROOT}/api/dashboard`;
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchKPIs();
+            initCharts();
+            fetchActivity();
+            lucide.createIcons();
+
+            // Auto Refresh every 30s
+            setInterval(() => {
+                fetchKPIs();
+                fetchActivity();
+            }, 30000);
+        });
+
+        // 1. Fetch KPIs
+        async function fetchKPIs() {
+            try {
+                const res = await fetch(`${API_BASE}/kpis`);
+                const data = await res.json();
+
+                if (data.applicants) {
+                    document.getElementById('kpi-applicants').innerText = data.applicants.value;
+                    document.getElementById('trend-applicants').innerText = data.applicants.trend;
+
+                    document.getElementById('kpi-allocated').innerText = data.allocation.value;
+                    document.getElementById('trend-allocated').innerText = `Fill Rate: ${data.allocation.percentage}`;
+
+                    document.getElementById('kpi-docs').innerText = data.documents.value;
+                    document.getElementById('trend-docs').innerText = data.documents.status;
+
+                    document.getElementById('kpi-rejected').innerText = data.rejected.rate;
+                }
+            } catch (e) { console.error("KPI Error", e); }
+        }
+
+        async function handleRefresh() {
+            const btn = document.getElementById('refreshBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i data-lucide="loader-2" class="animate-spin"></i>';
+                lucide.createIcons();
+            }
+
+            await Promise.all([
+                fetchKPIs(),
+                initCharts(),
+                fetchActivity()
+            ]);
+
+            if (btn) {
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i data-lucide="refresh-cw"></i> Refresh';
+                    lucide.createIcons();
+                }, 500);
+            }
+        }
+
+        // 2. Charts
+        let demandChartInstance = null;
+        let allocationChartInstance = null;
+
+        async function initCharts() {
+            // Fetch Data
+            try {
+                const [demandRes, allocRes] = await Promise.all([
+                    fetch(`${API_BASE}/charts/demand`),
+                    fetch(`${API_BASE}/charts/allocation`)
+                ]);
+
+                const demandData = await demandRes.json();
+                const allocData = await allocRes.json();
+
+                // Setup Demand Chart
+                const ctxDemand = document.getElementById('demandChart').getContext('2d');
+                demandChartInstance = new Chart(ctxDemand, {
+                    type: 'bar',
+                    data: {
+                        labels: demandData.map(d => d.name),
+                        datasets: [
+                            {
+                                label: 'Applicants',
+                                data: demandData.map(d => d.applicants),
+                                backgroundColor: '#4F46E5',
+                                borderRadius: 4
+                            },
+                            {
+                                label: 'Capacity',
+                                data: demandData.map(d => d.seats),
+                                backgroundColor: '#E5E7EB',
+                                borderRadius: 4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'top' } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+
+                // Setup Allocation Chart
+                const ctxAlloc = document.getElementById('allocationChart').getContext('2d');
+                allocationChartInstance = new Chart(ctxAlloc, {
+                    type: 'doughnut',
+                    data: {
+                        labels: allocData.labels,
+                        datasets: [{
+                            data: allocData.datasets,
+                            backgroundColor: ['#4F46E5', '#E5E7EB', '#F59E0B'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+
+            } catch (e) { console.error("Chart Error", e); }
+        }
+
+        // 3. Activity Feed
+        async function fetchActivity() {
+            try {
+                const res = await fetch(`${API_BASE}/activity`);
+                const logs = await res.json();
+
+                const container = document.getElementById('activity-feed');
+                container.innerHTML = logs.map(log => `
+                     <div class="feed-item">
+                        <div class="feed-icon">
+                            <i data-lucide="activity" width="16"></i>
+                        </div>
+                        <div class="feed-content">
+                            <h4>${log.text}</h4>
+                            <p>${log.time} • ${log.user}</p>
+                        </div>
+                    </div>
+                `).join('');
+                lucide.createIcons();
+            } catch (e) { console.error("Feed Error", e); }
+        }
+
+        function handleLogout() {
+            if (confirm("Logout?")) window.location.href = 'index.html';
+        }
+    </script>
+</body>
+
+</html>

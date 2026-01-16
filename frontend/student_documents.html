@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pacific - Documents</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-body: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --primary: #0F172A;
+            --secondary: #3730A3;
+            --text-main: #0F172A;
+            --text-body: #64748B;
+            --font-head: 'Merriweather', serif;
+            --font-body: 'Inter', sans-serif;
+            --radius: 16px;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            --border: #E2E8F0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-body);
+        }
+
+        body {
+            background: var(--bg-body);
+            color: var(--text-body);
+            padding-top: 80px;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 70px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: var(--font-head);
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.25rem;
+        }
+
+        .nav {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav a {
+            text-decoration: none;
+            color: var(--text-body);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav a.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        h1 {
+            font-family: var(--font-head);
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        p.sub-head {
+            color: var(--text-body);
+        }
+
+        .doc-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .upload-card {
+            background: white;
+            border: 2px dashed #E2E8F0;
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .upload-card:hover {
+            border-color: #3B82F6;
+            background: #F8FAFC;
+        }
+
+        .upload-card.uploaded {
+            border: 1px solid #E2E8F0;
+            background: white;
+        }
+
+        .card-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .doc-title {
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+        }
+
+        .req-star {
+            color: #EF4444;
+        }
+
+        .doc-desc {
+            font-size: 0.9rem;
+            color: var(--text-body);
+            cursor: pointer;
+        }
+
+        .status-badge {
+            margin-top: 12px;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-pending {
+            background: #FEF3C7;
+            color: #D97706;
+        }
+
+        .status-verified {
+            background: #D1FAE5;
+            color: #059669;
+        }
+
+        .status-rejected {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+        .status-none {
+            display: none;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Error Text */
+        .error-msg {
+            color: #DC2626;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="brand"><i data-lucide="landmark"></i> Pacific University</div>
+        <ul class="nav">
+            <li><a href="student_dashboard.html">Overview</a></li>
+            <li><a href="student_documents.html" class="active">Documents</a></li>
+        </ul>
+        <div class="user-actions">
+            <span style="font-weight: 600;">Student Portal</span>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <h1>Document Upload</h1>
+            <p class="sub-head">Upload required documents for verification</p>
+        </div>
+
+        <div id="loader" style="text-align: center; padding: 40px;">Loading requirements...</div>
+
+        <div class="doc-list" id="docList">
+            <!-- Dynamic Content -->
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api/documents';
+        // Mock App ID for Student (In real app, get from Token/Session)
+        const APP_ID = '338643b1-9398-41b0-97d4-e5d70327cc9b'; // Use a valid UUID from previous output if possible, or keep 1 if backend handles it. 
+        // Note: The previous quick start said ID is a UUID. 
+        // Let's use a placeholder function to get ID or prompt user? 
+        // For now, let's assume the user has a valid ID in localStorage or we default to a known UUID for testing.
+        // I will use a fixed UUID for consistency with the Quick Start example.
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if we have an ID stored
+            const storedId = localStorage.getItem('pacific_app_id');
+            if (storedId) window.APP_ID = storedId;
+            else window.APP_ID = '338643b1-9398-41b0-97d4-e5d70327cc9b'; // Fallback
+
+            init();
+        });
+
+        async function init() {
+            try {
+                // Fetch Types & Status in parallel
+                // Endpoint 1: /types
+                // Endpoint 2: /:applicationId (returns list of docs)
+                const [typesRes, statusRes] = await Promise.all([
+                    fetch(`${API_BASE}/types`),
+                    fetch(`${API_BASE}/${window.APP_ID}`)
+                ]);
+
+                if (typesRes.ok && statusRes.ok) {
+                    const types = await typesRes.json();
+                    const statusList = await statusRes.json();
+                    renderUI(types, statusList);
+                } else {
+                    document.getElementById('loader').innerText = "Failed to load requirements.";
+                }
+            } catch (e) {
+                console.error(e);
+                document.getElementById('loader').innerText = "Connection Error.";
+            }
+        }
+
+        function renderUI(types, docs) {
+            const container = document.getElementById('docList');
+            container.innerHTML = '';
+            document.getElementById('loader').style.display = 'none';
+
+            types.forEach(type => {
+                // Check status
+                // Mongo returns docs with 'document_type' matching 'type.name'
+                const docStatus = docs.find(d => d.document_type === type.name);
+
+                const status = docStatus ? docStatus.status : null;
+                const fileName = docStatus ? docStatus.file_name : null;
+                const rejectReason = docStatus ? docStatus.rejection_reason : null;
+
+                const card = document.createElement('div');
+                card.className = `upload-card ${status ? 'uploaded' : ''}`;
+
+                // Icon Logic
+                let icon = 'file-text';
+                if (type.name.toLowerCase().includes('photo')) icon = 'camera';
+                if (type.name.toLowerCase().includes('id')) icon = 'credit-card';
+
+                let html = `
+                    <div class="card-content">
+                        <div class="doc-title">
+                            <i data-lucide="${icon}"></i> ${type.name} 
+                            ${type.is_required ? '<span class="req-star">*</span>' : ''}
+                        </div>
+                `;
+
+                // State Machine UI
+                if (!status) {
+                    // Upload State
+                    html += `
+                        <div class="doc-desc" onclick="triggerUpload(${type.id})" id="desc-${type.id}">
+                            Click to upload (${type.allowed_formats ? type.allowed_formats.toUpperCase() : 'PDF, JPG'})
+                        </div>
+                        <div class="spinner" id="spin-${type.id}"></div>
+                        <input type="file" class="file-input" id="file-${type.id}" 
+                               accept=".pdf,.jpg,.jpeg,.png"
+                               data-typename="${type.name}"
+                               onchange="handleUpload(${type.id}, this)">
+                    `;
+                } else {
+                    // Status State
+                    let badgeClass = '';
+                    let badgeText = status;
+                    let badgeIcon = 'info';
+
+                    if (status === 'PENDING' || status === 'SUBMITTED') { badgeClass = 'status-pending'; badgeText = 'Pending Verification'; badgeIcon = 'clock'; }
+                    else if (status === 'VERIFIED') { badgeClass = 'status-verified'; badgeText = 'Verified'; badgeIcon = 'check-circle'; }
+                    else if (status === 'REJECTED') { badgeClass = 'status-rejected'; badgeText = 'Rejected'; badgeIcon = 'x-circle'; }
+
+                    html += `
+                        <p style="font-size: 0.9rem; color: #64748B;">File: ${fileName}</p>
+                        <div class="status-badge ${badgeClass}">
+                            <i data-lucide="${badgeIcon}" width="14"></i> ${badgeText}
+                        </div>
+                    `;
+
+                    if (status === 'REJECTED') {
+                        html += `
+                            <p class="error-msg" style="display:block;">Reason: ${rejectReason || 'Invalid Document'}</p>
+                            <button onclick="triggerUpload(${type.id})" style="margin-top:10px; padding:6px 12px; background:#dc2626; color:white; border:none; border-radius:6px; cursor:pointer;">
+                                Re-upload
+                            </button>
+                            <div class="spinner" id="spin-${type.id}"></div>
+                            <input type="file" class="file-input" id="file-${type.id}" 
+                               accept=".pdf,.jpg,.jpeg,.png"
+                               data-typename="${type.name}"
+                               onchange="handleUpload(${type.id}, this)">
+                         `;
+                    }
+                }
+
+                html += `<div class="error-msg" id="err-${type.id}"></div></div>`;
+                card.innerHTML = html;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function triggerUpload(id) {
+            document.getElementById(`file-${id}`).click();
+        }
+
+        async function handleUpload(typeId, input) {
+            if (input.files.length === 0) return;
+
+            const file = input.files[0];
+            const typeName = input.getAttribute('data-typename');
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('document_type', typeName);
+            // Default fields required by schema if not extracted from file
+            formData.append('file_name', file.name);
+            formData.append('mime_type', file.type);
+            formData.append('file_size', file.size);
+
+            // UI Loading
+            document.getElementById(`spin-${typeId}`).style.display = 'block';
+            if (document.getElementById(`desc-${typeId}`)) document.getElementById(`desc-${typeId}`).innerText = "Uploading...";
+
+            try {
+                // Correct Endpoint: /api/documents/upload/:applicationId
+                // Backend controller expects metadata + file (handled by Multer)
+                const res = await fetch(`${API_BASE}/upload/${window.APP_ID}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (res.ok) {
+                    // Refresh UI
+                    init();
+                } else {
+                    const err = await res.json();
+                    document.getElementById(`err-${typeId}`).innerText = err.error || "Upload Failed";
+                    document.getElementById(`err-${typeId}`).style.display = 'block';
+                    document.getElementById(`spin-${typeId}`).style.display = 'none';
+                    if (document.getElementById(`desc-${typeId}`)) document.getElementById(`desc-${typeId}`).innerText = "Click to retry";
+                }
+            } catch (e) {
+                console.error(e);
+                document.getElementById(`err-${typeId}`).innerText = "Network Error";
+                document.getElementById(`err-${typeId}`).style.display = 'block';
+                document.getElementById(`spin-${typeId}`).style.display = 'none';
+            }
+        }
+    </script>
+</body>
+
+</html>

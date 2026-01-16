@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pacific Institute - Student Login</title>
+    <style>
+        /* --- CSS Variables & Base Styles (Shared from pacific.css) --- */
+        :root {
+            --primary: #002147;
+            --secondary: #D4AF37;
+            --text-gray: #4b5563;
+            --font-body: system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-body);
+        }
+
+        body {
+            color: #1f2937;
+            line-height: 1.5;
+        }
+
+        /* --- Generic Form & Button Styles --- */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: var(--primary);
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #00152e;
+            transform: translateY(-1px);
+        }
+
+        .w-full {
+            width: 100%;
+        }
+
+        /* --- Component Specific Styles --- */
+        .login-layout {
+            height: 100vh;
+            background: linear-gradient(rgba(0, 33, 71, 0.85), rgba(0, 33, 71, 0.7)), url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 2000;
+        }
+
+        .login-box {
+            width: 400px;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+
+        .mb-6 {
+            margin-bottom: 1.5rem;
+        }
+
+        .mt-2 {
+            margin-top: 0.5rem;
+        }
+
+        .mt-3 {
+            margin-top: 0.75rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-layout">
+        <div class="login-box">
+            <div class="text-center mb-4">
+                <span style="font-size: 2.5rem;">🎓</span>
+                <h2 style="margin-top: 10px;">Student Login</h2>
+                <p style="color: var(--text-gray); font-size: 0.9rem;">Pacific Institute of Technology</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Application ID / Email</label>
+                    <input type="text" id="emailInput" placeholder="e.g. CS-2024-001" value="" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="passwordInput" placeholder="Enter your password" required />
+                </div>
+
+                <button class="btn btn-primary w-full" style="justify-content: center; padding: 12px;" type="submit">
+                    Login
+                </button>
+            </form>
+
+            <div class="text-center mt-3" style="font-size: 0.9rem;">
+                <a href="index.html" style="color: var(--text-gray); text-decoration: none;">
+                    &larr; Back to Home
+                </a>
+                <span style="margin: 0 8px; color: #ccc;">|</span>
+                <a href="application_form.html" style="color: var(--primary); font-weight: 500;">
+                    First time? Apply Here
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('loginForm');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('emailInput').value;
+            const password = document.getElementById('passwordInput').value;
+            const btn = form.querySelector('button');
+
+            btn.innerHTML = 'Verifying...';
+            btn.disabled = true;
+
+            // In a real app, verify credentials with API:
+            // const res = await fetch('/api/login', ...);
+
+            // For Demo: Use the known seeded ID or fallback
+            // Simulate API delay
+            setTimeout(() => {
+                // If the user types 'CS-2024-88' or 'alex', use the specific ID we used in the demo
+                // Otherwise defaults to the seeded one.
+                const DEMO_ID = '77094675-4748-4d9b-ab37-5cd134aa9b8f';
+
+                // Store auth state
+                localStorage.setItem('student_id', DEMO_ID);
+                localStorage.setItem('user_role', 'student');
+
+                // Redirect
+                window.location.href = 'student_settings.html';
+            }, 800);
+        });
+    </script>
+</body>
+
+</html>

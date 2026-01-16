@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+venv/
+__pycache__/
+
+# Environment & Secrets
+.env
+.env.local
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*
+
+# Database
+*.db
+*.sqlite
+database_dump.sql
+pacific_admissions.db
+
+# Uploads
+storage/uploads/
+uploads/
+
+# IDE
+.vscode/
+.idea/
+
+# Reports
+coverage/

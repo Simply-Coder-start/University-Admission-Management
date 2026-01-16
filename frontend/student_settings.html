@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pacific - My Profile</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/pacific.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-body: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --primary: #0F172A;
+            /* Deep Navy */
+            --primary-light: #1E293B;
+            --secondary: #3730A3;
+            --text-main: #0F172A;
+            --text-body: #64748B;
+            --border: #E2E8F0;
+            --active-bg: #EEF2FF;
+            --active-text: #1E293B;
+            --success: #10B981;
+            --danger-bg: #FEF2F2;
+            --danger-border: #FECACA;
+            --danger-text: #DC2626;
+
+            --font-head: 'Merriweather', serif;
+            --font-body: 'Inter', sans-serif;
+
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --header-h: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-body);
+        }
+
+        body {
+            background: var(--bg-body);
+            color: var(--text-body);
+            padding-top: var(--header-h);
+        }
+
+        /* --- Layout --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px;
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 32px;
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            position: sticky;
+            top: 102px;
+            height: fit-content;
+        }
+
+        .sidebar-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-body);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .sidebar-item {
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-body);
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+        }
+
+        .sidebar-item:hover {
+            background: #F1F5F9;
+            color: var(--primary);
+        }
+
+        .sidebar-item.active {
+            background: var(--active-bg);
+            color: var(--active-text);
+            font-weight: 600;
+        }
+
+        .sidebar-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 20px;
+            background: #3B82F6;
+            border-radius: 0 4px 4px 0;
+        }
+
+        /* --- Main Content Area --- */
+        .content-area {
+            min-height: 500px;
+        }
+
+        .settings-view {
+            display: none;
+        }
+
+        .settings-view.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-header {
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-family: var(--font-head);
+            font-size: 1.75rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .section-desc {
+            font-size: 0.95rem;
+            color: var(--text-body);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 32px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(0, 0, 0, 0.02);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 16px;
+        }
+
+        .card-title {
+            font-family: var(--font-head);
+            font-size: 1.1rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* --- Forms & Inputs --- */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--primary);
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        select {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border 0.2s;
+            background: white;
+            color: var(--text-main);
+        }
+
+        input:focus {
+            border-color: var(--primary-light);
+        }
+
+        input:disabled,
+        input[readonly] {
+            background: #F8FAFC;
+            color: #94A3B8;
+            cursor: not-allowed;
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1e293b;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+        }
+
+        .btn-danger {
+            background: white;
+            border: 1px solid var(--danger-border);
+            color: var(--danger-text);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-bg);
+        }
+
+        .btn-ghost-danger {
+            background: transparent;
+            color: var(--danger-text);
+            padding: 0;
+        }
+
+        .btn-ghost-danger:hover {
+            text-decoration: underline;
+        }
+
+        /* --- Specific Components --- */
+        /* Profile Header */
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .profile-pic-container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+        }
+
+        .profile-pic {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #F1F5F9;
+        }
+
+        .edit-icon {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: var(--font-head);
+            margin-bottom: 4px;
+        }
+
+        .profile-role {
+            color: var(--text-body);
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+        }
+
+        .completeness-widget {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            max-width: 400px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 8px;
+            background: #E2E8F0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 85%;
+            background: var(--success);
+            border-radius: 4px;
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--success);
+            white-space: nowrap;
+        }
+
+        /* Password Strength */
+        .password-meter {
+            height: 4px;
+            background: #E2E8F0;
+            margin-top: 6px;
+            border-radius: 2px;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s, background 0.3s;
+            border-radius: 2px;
+        }
+
+        /* Sessions Table */
+        .session-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 0;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .session-item:last-child {
+            border-bottom: none;
+        }
+
+        .device-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .device-icon {
+            width: 40px;
+            height: 40px;
+            background: #F8FAFC;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-body);
+        }
+
+        .device-details h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .device-details p {
+            font-size: 0.85rem;
+            color: var(--text-body);
+        }
+
+        .badge-current {
+            background: #D1FAE5;
+            color: #065F46;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        /* Toggles Matrix */
+        .notif-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .notif-header {
+            font-weight: 600;
+            color: var(--text-body);
+            font-size: 0.9rem;
+            text-align: center;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #F1F5F9;
+        }
+
+        .notif-title {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .switch-container {
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Toggle Switch */
+        /* iOS Style Toggle */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #E2E8F0;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        input:checked+.slider {
+            background-color: var(--success);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Danger Zone */
+        .danger-card {
+            border: 1px dashed var(--danger-border);
+            background: var(--danger-bg);
+        }
+
+        .danger-title {
+            color: var(--danger-text);
+            font-family: var(--font-head);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        /* Toast */
+        /* Essential Header Fix applied in pacific.css now */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <header id="global-header"></header>
+    <script>
+        window.USER_ROLE = 'student'; // Set context for header
+    </script>
+    <script src="js/header.js?v=2"></script>
+
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-title">Menu</div>
+            <ul class="sidebar-nav">
+                <li class="sidebar-item active" onclick="switchTab('profile', this)">
+                    <i data-lucide="user"></i> Profile
+                </li>
+                <!-- Hidden per request for simplified view -->
+                <li class="sidebar-item" onclick="switchTab('security', this)" style="display:none;">
+                    <i data-lucide="shield"></i> Security
+                </li>
+                <li class="sidebar-item" onclick="switchTab('notifications', this)" style="display:none;">
+                    <i data-lucide="bell"></i> Notifications
+                </li>
+                <li class="sidebar-item" onclick="switchTab('privacy', this)" style="display:none;">
+                    <i data-lucide="lock"></i> Privacy & Data
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+
+            <!-- 👤 View 1: Profile -->
+            <div id="view-profile" class="settings-view active">
+                <div class="section-header">
+                    <h1 class="section-title">My Profile</h1>
+                    <p class="section-desc">Manage your personal information and student details.</p>
+                </div>
+
+                <!-- Identity Card -->
+                <div class="card">
+                    <div class="profile-header">
+                        <div class="profile-pic-container">
+                            <img src="https://ui-avatars.com/api/?name=Alex+Sterling&background=random&size=200"
+                                class="profile-pic">
+                            <div class="edit-icon"><i data-lucide="camera" width="16"></i></div>
+                        </div>
+                        <div class="profile-info">
+                            <div class="profile-name">Alex Sterling</div>
+                            <div class="profile-role">Student - Computer Science</div>
+
+                            <div class="completeness-widget">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 85%;"></div>
+                                </div>
+                                <span class="progress-text">85% Complete</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Status Card (New) -->
+                <div class="card" style="background: linear-gradient(135deg, #1e293b, #0f172a); color: white;">
+                    <div class="card-header" style="border-bottom-color: rgba(255,255,255,0.1);">
+                        <h3 class="card-title" style="color: white;">Application Status & Merit</h3>
+                        <span class="badge"
+                            style="background: rgba(255,255,255,0.1); padding: 4px 12px; border-radius: 20px; font-size: 0.8rem;">Live
+                            Updates</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; text-align: center;">
+
+                        <!-- Rank -->
+                        <div style="padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                            <div style="font-size: 0.9rem; margin-bottom: 4px; opacity: 0.8;">My Rank</div>
+                            <div style="font-size: 1.8rem; font-weight: 700; color: #38bdf8;" id="stats-rank">--</div>
+                            <div style="font-size: 0.8rem; margin-top: 4px;" id="stats-delta">--</div>
+                        </div>
+
+                        <!-- Chance -->
+                        <div style="padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                            <div style="font-size: 0.9rem; margin-bottom: 4px; opacity: 0.8;">Selection Chance</div>
+                            <div style="font-size: 1.8rem; font-weight: 700; color: #34d399;" id="stats-chance">--%
+                            </div>
+                            <div style="font-size: 0.8rem; margin-top: 4px; opacity: 0.7;">Based on logic</div>
+                        </div>
+
+                        <!-- Status -->
+                        <div style="padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                            <div style="font-size: 0.9rem; margin-bottom: 4px; opacity: 0.8;">Current Status</div>
+                            <div style="font-size: 1.1rem; font-weight: 700; color: #fbbf24; margin-top: 6px;"
+                                id="stats-status">CHECKING</div>
+                        </div>
+
+                        <!-- Seats -->
+                        <div style="padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                            <div style="font-size: 0.9rem; margin-bottom: 4px; opacity: 0.8;">Est. Seats</div>
+                            <div style="font-size: 1.8rem; font-weight: 700;">60</div>
+                            <div style="font-size: 0.8rem; margin-top: 4px; opacity: 0.7;">Per Dept</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 20px; font-size: 0.85rem; opacity: 0.6; text-align: center;">
+                        <i data-lucide="refresh-cw" width="12" style="display:inline; vertical-align:middle;"></i>
+                        Auto-syncing with backend
+                    </div>
+                </div>
+
+                <!-- Academic Details (Read Only) -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Academic Details</h3>
+                        <span style="font-size: 0.8rem; color: var(--text-body);"><i data-lucide="lock" width="12"
+                                style="display:inline; vertical-align:middle;"></i> Locked by Admin</span>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Student ID</label>
+                            <input type="text" value="CS-2024-089" readonly disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>Department</label>
+                            <input type="text" value="Engineering" readonly disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>Admission Year</label>
+                            <input type="text" value="2024" readonly disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>Current Semester</label>
+                            <input type="text" value="Semester 6" readonly disabled>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal Info (Editable) -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Personal Information</h3>
+                    </div>
+                    <form id="profileForm" onsubmit="handleSave(event)">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>First Name</label>
+                                <input type="text" name="first_name" id="p_first_name">
+                            </div>
+                            <div class="form-group">
+                                <label>Last Name</label>
+                                <input type="text" name="last_name" id="p_last_name">
+                            </div>
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="text" name="phone" id="p_phone">
+                            </div>
+                            <div class="form-group">
+                                <label>Personal Email</label>
+                                <input type="email" name="email" id="p_email">
+                            </div>
+                            <div class="form-group full">
+                                <label>Residential Address</label>
+                                <input type="text" name="address" id="p_address">
+                            </div>
+                        </div>
+
+                        <!-- Academic Info (Editable) -->
+                        <div class="card-header" style="margin-top: 32px; padding-left: 0; padding-right: 0;">
+                            <h3 class="card-title">Academic History</h3>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>10th Grade Marks (%)</label>
+                                <input type="text" name="marks_10th" id="p_marks_10th">
+                            </div>
+                            <div class="form-group">
+                                <label>12th Grade Marks (%)</label>
+                                <input type="text" name="marks_12th" id="p_marks_12th">
+                            </div>
+                        </div>
+
+                        <!-- Documents Section (New) -->
+                        <div class="card-header" style="margin-top: 32px; padding-left: 0; padding-right: 0;">
+                            <h3 class="card-title">My Documents</h3>
+                        </div>
+                        <div id="doc-list" style="display: flex; flex-direction: column; gap: 12px;">
+                            <!-- Doc Items injected by JS -->
+                            <div style="padding: 16px; background: #F8FAFC; border-radius: 8px; text-align: center;">
+                                Loading documents...
+                            </div>
+                        </div>
+
+                        <div style="text-align: right; margin-top: 32px;">
+                            <button type="submit" class="btn btn-primary" id="saveBtn">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 🔐 View 2: Security -->
+            <div id="view-security" class="settings-view">
+                <div class="section-header">
+                    <h1 class="section-title">Login & Security</h1>
+                    <p class="section-desc">Update your password and manage active sessions.</p>
+                </div>
+
+                <!-- Password Management -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Password Management</h3>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group full">
+                            <label>Current Password</label>
+                            <input type="password" placeholder="••••••••">
+                        </div>
+                        <div class="form-group">
+                            <label>New Password</label>
+                            <input type="password" id="newPass" placeholder="Min 8 chars" oninput="checkStrength(this)">
+                            <div class="password-meter">
+                                <div class="meter-fill" id="passMeter"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm Password</label>
+                            <input type="password" placeholder="Min 8 chars">
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <button class="btn btn-primary" onclick="showToast('Password updated successfully')">Update
+                            Password</button>
+                    </div>
+                </div>
+
+                <!-- Active Sessions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Active Sessions</h3>
+                        <button class="btn btn-ghost-danger">Log out of all devices</button>
+                    </div>
+
+                    <div class="session-list">
+                        <div class="session-item">
+                            <div class="device-info">
+                                <div class="device-icon"><i data-lucide="laptop"></i></div>
+                                <div class="device-details">
+                                    <h4>MacBook Pro - Chrome</h4>
+                                    <p>New York, USA <span class="badge-current">Current Device</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="session-item">
+                            <div class="device-info">
+                                <div class="device-icon"><i data-lucide="smartphone"></i></div>
+                                <div class="device-details">
+                                    <h4>iPhone 14 - App</h4>
+                                    <p>New York, USA • Last active: 2 hrs ago</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 🔔 View 3: Notifications -->
+            <div id="view-notifications" class="settings-view">
+                <div class="section-header">
+                    <h1 class="section-title">Notification Preferences</h1>
+                    <p class="section-desc">Control how and when you receive updates.</p>
+                </div>
+
+                <div class="card">
+                    <!-- Table Header -->
+                    <div class="notif-row" style="padding-top: 0;">
+                        <div></div>
+                        <div class="notif-header">In-App</div>
+                        <div class="notif-header">Email</div>
+                        <div class="notif-header">SMS</div>
+                    </div>
+
+                    <!-- Row 1 -->
+                    <div class="notif-row">
+                        <div class="notif-title">Exam Schedules</div>
+                        <div class="switch-container">
+                            <label class="switch"><input type="checkbox" checked onchange="autoSave()"><span
+                                    class="slider"></span></label>
+                        </div>
+                        <div class="switch-container">
+                            <label class="switch"><input type="checkbox" checked onchange="autoSave()"><span
+                                    class="slider"></span></label>
+                        </div>
+                        <div class="switch-container">
+                            <label class="switch"><input type="checkbox" onchange="autoSave()"><span
+                                    class="slider"></span></label>
+                        </div>
+                    </div>
+
+                    <!-- Row 2 -->
+                    <div class="notif-row">
+                        <div class="notif-title">Fee Reminders</div>
+                        <div class="switch-container">
+                            <label class="switch"><input type="checkbox" checked onchange="autoSave()"><span
+                                    class="slider"></span></label>
+                        </div>
+                        <div class="switch-container">
+                            <label class="switch"><input type="checkbox" checked onchange="autoSave()"><span
+                                    class="slider"></span></label>
+                        </div>
+                        <div class="switch-container">
+                            <label class="switch"><input type="checkbox" checked onchange="autoSave()"><span
+                                    class="slider"></span></label>
+                        </div>
+                    </div>
+
+                    <!-- Row 3 -->
+                    <div class="notif-row" style="border-bottom: none;">
+                        <div class="notif-title">Campus Announcements</div>
+                        <div class="switch-container">
+                            <label class="switch"><input type="checkbox" checked onchange="autoSave()"><span
+                                    class="slider"></span></label>
+                        </div>
+                        <div class="switch-container">
+                            <label class="switch"><input type="checkbox" onchange="autoSave()"><span
+                                    class="slider"></span></label>
+                        </div>
+                        <div class="switch-container">
+                            <label class="switch"><input type="checkbox" onchange="autoSave()"><span
+                                    class="slider"></span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 🔒 View 4: Privacy -->
+            <div id="view-privacy" class="settings-view">
+                <div class="section-header">
+                    <h1 class="section-title">Privacy & Data</h1>
+                    <p class="section-desc">Manage data visibility and account ownership.</p>
+                </div>
+
+                <!-- Visibility -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Visibility Settings</h3>
+                    </div>
+                    <div class="form-group">
+                        <label>Who can see my contact details?</label>
+                        <select>
+                            <option>Only Admin & Faculty</option>
+                            <option>Classmates</option>
+                            <option>Public</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Data Portability -->
+                <div class="card">
+                    <div class="session-item" style="border:none; padding: 0;">
+                        <div class="device-info">
+                            <div class="device-icon"><i data-lucide="archive"></i></div>
+                            <div class="device-details">
+                                <h4>Data Portability</h4>
+                                <p>Download a copy of your academic data archive.</p>
+                            </div>
+                        </div>
+                        <button class="btn btn-outline" onclick="showToast('Archive generation started...')">Download
+                            .ZIP</button>
+                    </div>
+                </div>
+
+                <!-- Danger Zone -->
+                <div class="card danger-card">
+                    <div class="danger-title">Danger Zone</div>
+                    <p class="section-desc" style="margin-bottom: 16px; color: #7F1D1D;">
+                        Request to deactivate your semester registration. This action requires Admin approval.
+                    </p>
+                    <button class="btn btn-danger" onclick="showToast('Deactivation request sent to Admin')">Request
+                        Deactivation</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Toast Component -->
+    <div id="toast" class="toast">
+        <i data-lucide="check-circle"></i>
+        <span id="toast-msg">Settings saved successfully</span>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        if (typeof PACIFIC_HEADER !== 'undefined') PACIFIC_HEADER.init();
+
+        // API Context
+        const API_ROOT = (window.location.hostname === 'localhost' && window.location.port === '5000') ? '' : 'http://localhost:5000';
+        // Use consistent ID or fallback to the one used in Quick Start
+        const STUDENT_ID = localStorage.getItem('pacific_app_id') || '338643b1-9398-41b0-97d4-e5d70327cc9b';
+
+        // Tab Switching Logic
+        function switchTab(viewId, navItem) {
+            // Update Nav
+            document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+            navItem.classList.add('active');
+
+            // Update View
+            document.querySelectorAll('.settings-view').forEach(el => el.classList.remove('active'));
+            document.getElementById('view-' + viewId).classList.add('active');
+        }
+
+        // --- Profile Logic ---
+        async function fetchProfile() {
+            try {
+                const res = await fetch(`${API_ROOT}/api/applicants/${STUDENT_ID}`);
+                const data = await res.json();
+
+                // Populate Profile View
+                if (document.querySelector('.profile-name')) document.querySelector('.profile-name').innerText = `${data.first_name || 'Student'} ${data.last_name || ''}`;
+                if (document.querySelector('.profile-role')) document.querySelector('.profile-role').innerText = `Student - ${data.department || 'General'}`;
+
+                // Populate Form
+                if (document.getElementById('p_first_name')) document.getElementById('p_first_name').value = data.first_name || '';
+                if (document.getElementById('p_last_name')) document.getElementById('p_last_name').value = data.last_name || '';
+                if (document.getElementById('p_phone')) document.getElementById('p_phone').value = data.phone || '';
+                if (document.getElementById('p_email')) document.getElementById('p_email').value = data.email || '';
+                if (document.getElementById('p_address')) document.getElementById('p_address').value = data.address || '';
+                if (document.getElementById('p_marks_10th')) document.getElementById('p_marks_10th').value = data.marks_10th || '';
+                if (document.getElementById('p_marks_12th')) document.getElementById('p_marks_12th').value = data.marks_12th || '';
+
+                // Fetch & Render Documents
+                fetchDocuments();
+
+            } catch (e) {
+                console.error("Fetch Profile Error", e);
+            }
+        }
+
+        // --- Rank & Stats Logic (New) ---
+        async function fetchStats() {
+            try {
+                const res = await fetch(`${API_ROOT}/api/student/stats/${STUDENT_ID}`);
+                if (!res.ok) return;
+                const data = await res.json();
+
+                // 1. Rank & Delta
+                document.getElementById('stats-rank').innerText = (data.rank && data.rank !== 'N/A') ? `#${data.rank}` : '--';
+
+                const deltaEl = document.getElementById('stats-delta');
+                if (data.rankDelta > 0) {
+                    deltaEl.innerHTML = `<span style="color:#4ade80">▲ ${data.rankDelta} Places</span>`;
+                } else if (data.rankDelta < 0) {
+                    deltaEl.innerHTML = `<span style="color:#f87171">▼ ${Math.abs(data.rankDelta)} Places</span>`;
+                } else {
+                    deltaEl.innerText = "No Change";
+                }
+
+                // 2. Chance
+                document.getElementById('stats-chance').innerText = data.chanceRate + '%';
+
+                // 3. Status
+                document.getElementById('stats-status').innerText = data.seatStatus || 'SUBMITTED';
+
+            } catch (e) {
+                console.error("Stats Fetch Error", e);
+            }
+        }
+
+        // --- Document Logic (New) ---
+        async function fetchDocuments() {
+            const container = document.getElementById('doc-list');
+            try {
+                // Fetch both types and uploaded docs
+                // Note: The backend now returns { status: 'success', documents: [...] } for the second call
+                const [typesRes, docsRes] = await Promise.all([
+                    fetch(`${API_ROOT}/api/documents/types`),
+                    fetch(`${API_ROOT}/api/documents/${STUDENT_ID}`)
+                ]);
+
+                let docTypes = [];
+                let uploadedDocs = [];
+
+                if (typesRes.ok) {
+                    docTypes = await typesRes.json();
+                }
+
+                if (docsRes.ok) {
+                    const docsData = await docsRes.json();
+                    if (docsData.status === 'success') {
+                        uploadedDocs = docsData.documents;
+                    } else {
+                        throw new Error(docsData.message || "Failed to load documents");
+                    }
+                }
+
+                if (!container) return;
+
+                container.innerHTML = docTypes.map(type => {
+                    // Match by name as stored in DB
+                    // The new backend format returns document_type field as well
+                    const existing = uploadedDocs.find(d => d.document_type === type.name);
+                    const statusColor = existing ? '#10B981' : '#F59E0B';
+                    const statusText = existing ? 'Uploaded' : 'Missing';
+                    // Use type name for ID mostly safe, strip spaces
+                    const uniqueId = `file-${type.name.replace(/[^a-zA-Z0-9]/g, '')}`;
+
+                    return `
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px; background: white; border: 1px solid #E2E8F0; border-radius: 8px;">
+                            <div style="display: flex; align-items: center; gap: 16px;">
+                                <div style="width: 40px; height: 40px; background: #F1F5F9; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #64748B;">
+                                    <i data-lucide="file-text" width="20"></i>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 600; font-size: 0.95rem; color: var(--primary);">${type.name}</div>
+                                    <div style="font-size: 0.8rem; color: ${statusColor}; font-weight: 500;">
+                                        ${existing ? `<i data-lucide="check" width="12" style="display:inline; vertical-align:middle"></i> ${existing.file_name}` : 'Not uploaded'}
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <input type="file" id="${uniqueId}" style="display: none;" onchange="uploadFile('${type.name}', this)">
+                                <button type="button" class="btn btn-outline" style="font-size: 0.8rem; padding: 6px 12px;" onclick="document.getElementById('${uniqueId}').click()">
+                                    ${existing ? 'Edit / Re-upload' : 'Upload File'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                lucide.createIcons();
+
+            } catch (e) {
+                console.error("Doc Fetch Error", e);
+                if (container) container.innerHTML = '<div style="padding:16px; color:red; text-align:center;">Failed to load documents: ' + e.message + '</div>';
+            } finally {
+                // Ensure loader is hidden if we had a dedicated loader element (here we overwrite innerHTML so it's fine)
+            }
+        }
+
+        async function uploadFile(docType, input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('document_type', docType);
+            formData.append('file_name', file.name);
+            formData.append('mime_type', file.type);
+            formData.append('file_size', file.size);
+            // Dummy path logic for demo since we can't really save files in some envs, but backend handles it
+            formData.append('file_path', '/uploads/' + file.name);
+
+            try {
+                // Show loading state
+                const btn = input.nextElementSibling;
+                const originalText = btn.innerText;
+                btn.innerText = "Uploading...";
+                btn.disabled = true;
+
+                const res = await fetch(`${API_ROOT}/api/documents/upload/${STUDENT_ID}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (res.ok) {
+                    showToast('Document uploaded successfully');
+                    fetchDocuments(); // Refresh list
+                } else {
+                    showToast('Upload failed');
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                console.error("Upload Error", e);
+                showToast('Error uploading file');
+            }
+        }
+
+        async function handleSave(e) {
+            e.preventDefault();
+            const btn = document.getElementById('saveBtn');
+            btn.disabled = true;
+            btn.innerText = "Saving...";
+
+            const payload = {
+                first_name: document.getElementById('p_first_name').value,
+                last_name: document.getElementById('p_last_name').value,
+                phone: document.getElementById('p_phone').value,
+                email: document.getElementById('p_email').value,
+                address: document.getElementById('p_address').value,
+                marks_10th: document.getElementById('p_marks_10th').value,
+                marks_12th: document.getElementById('p_marks_12th').value
+            };
+
+            try {
+                const res = await fetch(`${API_ROOT}/api/student/profile/${STUDENT_ID}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok) throw new Error("Update failed");
+
+                // Trigger global notification refresh if needed
+                if (typeof PACIFIC_HEADER !== 'undefined') PACIFIC_HEADER.fetchNotifications();
+
+                showToast("Profile Updated Successfully!");
+                fetchProfile();
+            } catch (err) {
+                console.error(err);
+                showToast("Error updating profile");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Save Changes";
+            }
+        }
+
+        function autoSave() {
+            showToast('Preference saved');
+        }
+
+        // Toast Notification
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-msg');
+            msgEl.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Password Strength Meter
+        function checkStrength(input) {
+            const meter = document.getElementById('passMeter');
+            const val = input.value;
+            let strength = 0;
+
+            if (val.length > 5) strength += 30;
+            if (val.length > 8) strength += 30;
+            if (/[A-Z]/.test(val)) strength += 20;
+            if (/[0-9]/.test(val)) strength += 20;
+
+            meter.style.width = strength + '%';
+
+            if (strength < 50) meter.style.background = '#EF4444'; // Red
+            else if (strength < 80) meter.style.background = '#F59E0B'; // Orange
+            else meter.style.background = '#10B981'; // Green
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchProfile();
+            fetchStats();
+            // Realtime Polling (every 5 seconds)
+            setInterval(fetchStats, 5000);
+        });
+    </script>
+</body>
+
+</html>

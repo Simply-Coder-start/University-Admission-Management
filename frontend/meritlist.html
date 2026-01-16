@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pacific Admin - Merit List</title>
+
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Socket.io -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+    <style>
+        /* --- CSS Variables (pacific.css) --- */
+        :root {
+            --primary: #002147;
+            --primary-light: #003366;
+            --secondary: #D4AF37;
+            --text-main: #1f2937;
+            --text-gray: #6b7280;
+            --bg-body: #f9fafb;
+            --border: #e5e7eb;
+            --danger: #ef4444;
+            --header-h: 70px;
+
+            --font-head: 'Playfair Display', serif;
+            --font-body: 'Inter', sans-serif;
+
+            /* Page Specific Vars */
+            --indigo-500: #6366f1;
+            --violet-600: #7c3aed;
+            --sky-500: #0ea5e9;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-500: #64748b;
+            --slate-700: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-body);
+        }
+
+        body {
+            padding-top: var(--header-h);
+            background: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        /* --- Header Styles --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-h);
+            background: white;
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        .nav-inner {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-head);
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 5px;
+            list-style: none;
+        }
+
+        .nav-link {
+            padding: 8px 16px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-radius: 4px;
+            transition: 0.2s;
+            display: inline-block;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(0, 33, 71, 0.05);
+            color: var(--primary);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .badge-dot {
+            position: absolute;
+            top: 0;
+            right: -2px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+        }
+
+
+        .notification-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 80px;
+            width: 320px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            z-index: 2000;
+            display: none;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notification-dropdown.active {
+            display: block;
+        }
+
+        .notif-item {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .notif-item:hover {
+            background: var(--slate-100);
+        }
+
+        .notif-item.unread {
+            background: #f0f9ff;
+            border-left: 3px solid var(--primary);
+        }
+
+        .notif-title {
+            font-weight: 600;
+            font-size: 0.9em;
+            margin-bottom: 4px;
+        }
+
+        .notif-msg {
+            font-size: 0.85em;
+            color: var(--text-gray);
+        }
+
+        .notif-footer {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+        }
+
+        .notif-action {
+            font-size: 0.8em;
+            color: var(--primary);
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .badge-dot {
+            display: none;
+        }
+
+        /* Hidden by default */
+        .badge-dot.show {
+            display: block;
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            display: inline-block;
+            font-weight: 500;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid transparent;
+            padding: 0.375rem 0.75rem;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            border-radius: 0.25rem;
+            transition: all 0.15s ease-in-out;
+        }
+
+        .btn-outline {
+            color: var(--primary);
+            border-color: var(--primary);
+            background: transparent;
+        }
+
+        .btn-outline:hover {
+            color: #fff;
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            border-radius: 0.2rem;
+        }
+
+        /* --- Main Content Container --- */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        /* --- Page Specific Styles (Preserved) --- */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .sub-text {
+            font-size: 12px;
+            color: var(--text-gray);
+            font-weight: 500;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 4px;
+            font-family: var(--font-head);
+        }
+
+        .primary-btn {
+            background-color: var(--primary);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.2s;
+        }
+
+        .primary-btn:hover {
+            background-color: #00152e;
+        }
+
+        .glass-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            font-family: var(--font-head);
+        }
+
+        /* Table Styles */
+        .table-modern {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-modern th {
+            text-align: left;
+            padding: 16px 24px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-gray);
+            background: rgba(255, 255, 255, 0.9);
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .table-modern th:hover {
+            background: #f8fafc;
+            color: var(--primary);
+        }
+
+        .table-modern td {
+            padding: 16px 24px;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Rank Badge */
+        .rank-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .rank-top {
+            background: linear-gradient(135deg, var(--indigo-500), var(--violet-600));
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.25);
+        }
+
+        .rank-normal {
+            background: var(--slate-100);
+            color: var(--slate-700);
+        }
+
+        /* Lists */
+        ul.list-disc {
+            list-style-type: disc;
+            padding-left: 20px;
+        }
+
+        /* Flex Utils */
+        .flex {
+            display: flex;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .gap-2 {
+            gap: 8px;
+        }
+
+        .gap-4 {
+            gap: 16px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="nav-inner">
+            <a href="index.html" class="logo">
+                <span>🏛️</span> Pacific Admissions
+            </a>
+
+            <ul class="nav-menu">
+                <li><a href="dashboard.html" class="nav-link" id="nav-dashboard">Dashboard</a></li>
+                <li><a href="applicants.html" class="nav-link" id="nav-applicants">Applicants</a></li>
+                <li><a href="meritlist.html" class="nav-link active" id="nav-merit-list">Merit List</a></li>
+                <li><a href="seatallocation.html" class="nav-link" id="nav-allocation">Allocation</a></li>
+                <li><a href="documents.html" class="nav-link" id="nav-documents">Verification</a></li>
+                <li><a href="settings.html" class="nav-link" id="nav-settings">Settings</a></li>
+            </ul>
+
+            <div class="user-menu" style="position:relative;">
+                <div class="notification-icon" title="Notifications" onclick="toggleNotif()">
+                    🔔 <span class="badge-dot" id="notifBadge"></span>
+                </div>
+                <div class="notification-dropdown" id="notifDropdown">
+                    <div class="notif-footer">
+                        <span style="font-weight:600;font-size:0.9em;">Notifications</span>
+                        <span class="notif-action" onclick="markAllRead()">Mark all read</span>
+                    </div>
+                    <div id="notifList">
+                        <div style="padding:16px;text-align:center;color:#999;font-size:0.9em;">No notifications</div>
+                    </div>
+                </div>
+
+                <div style="text-align: right; line-height: 1.2;">
+                    <div style="font-weight: 600; font-size: 0.9rem;" class="logo-text">Admin User</div>
+                    <div style="font-size: 0.75rem; color: var(--text-gray); text-transform: uppercase;">
+                        Administrator
+                    </div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="handleLogout()">
+                    Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <script>
+        // Notification Logic injected into header
+        let notifications = [];
+        let isNotifOpen = false;
+
+        async function loadNotifications() {
+            try {
+                const res = await fetch('http://localhost:5000/api/notifications?limit=10');
+                const json = await res.json();
+                if (json.success) {
+                    notifications = json.data;
+                    updateBadge(json.unread);
+                    renderNotifs();
+                }
+            } catch (e) { console.error("Notif Load Error", e); }
+        }
+
+        function updateBadge(count) {
+            const badge = document.getElementById('notifBadge');
+            if (count > 0) badge.classList.add('show');
+            else badge.classList.remove('show');
+        }
+
+        function renderNotifs() {
+            const list = document.getElementById('notifList');
+            if (notifications.length === 0) {
+                list.innerHTML = '<div style="padding:16px;text-align:center;color:#999;font-size:0.9em;">No notifications</div>';
+                return;
+            }
+            list.innerHTML = notifications.map(n => `
+                <div class="notif-item ${n.is_read ? '' : 'unread'}" onclick="handleNotifClick('${n._id}', '${n.link || '#'}')">
+                    <div class="notif-title">${n.title}</div>
+                    <div class="notif-msg">${n.message}</div>
+                    <div style="font-size:0.75em;color:#aaa;margin-top:4px;">${new Date(n.created_at).toLocaleString()}</div>
+                </div>
+            `).join('');
+        }
+
+        function toggleNotif() {
+            const dd = document.getElementById('notifDropdown');
+            isNotifOpen = !isNotifOpen;
+            if (isNotifOpen) {
+                dd.classList.add('active');
+                loadNotifications(); // Refresh on open
+            } else {
+                dd.classList.remove('active');
+            }
+        }
+
+        async function handleNotifClick(id, link) {
+            try {
+                await fetch(`http://localhost:5000/api/notifications/${id}/read`, { method: 'PATCH' });
+                // Optimistic update
+                const n = notifications.find(x => x._id === id);
+                if (n) n.is_read = true;
+                renderNotifs();
+                if (link && link !== '#') window.location.href = link;
+            } catch (e) { }
+        }
+
+        async function markAllRead() {
+            try {
+                await fetch(`http://localhost:5000/api/notifications/read-all`, { method: 'PATCH' });
+                notifications.forEach(n => n.is_read = true);
+                renderNotifs();
+                updateBadge(0);
+            } catch (e) { }
+        }
+
+        // Init and Socket
+        document.addEventListener('DOMContentLoaded', () => {
+            loadNotifications();
+            if (window.io) {
+                const socket = io('http://localhost:5000');
+                socket.on('new_notification', (notif) => {
+                    notifications.unshift(notif);
+                    updateBadge(1); // Force show badge
+                    renderNotifs();
+                    // Optional: Play sound or toast
+                });
+            }
+        });
+
+        // Close on click outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.user-menu')) {
+                document.getElementById('notifDropdown')?.classList.remove('active');
+                isNotifOpen = false;
+            }
+        });
+    </script>
+    </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="page-header">
+            <div>
+                <p class="sub-text">Ranked with weighted logic</p>
+                <h1 class="page-title">Merit List</h1>
+            </div>
+            <div style="display:flex; gap:12px;">
+                <button class="btn btn-outline" id="refreshBtn" onclick="handleRefresh()">
+                    <i data-lucide="refresh-cw"></i> Refresh
+                </button>
+                <button class="primary-btn" onclick="generateList()" style="background: var(--secondary);">
+                    <i data-lucide="zap" size="20"></i>
+                    Generate Merit List
+                </button>
+                <button class="primary-btn" onclick="exportList()">
+                    <i data-lucide="download" size="20"></i>
+                    Export Merit List
+                </button>
+            </div>
+        </div>
+
+        <!-- Info Banner -->
+        <div class="glass-card" style="padding: 24px; display: flex; gap: 16px; align-items: flex-start;">
+            <div
+                style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #0ea5e9); display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);">
+                <i data-lucide="info" size="20"></i>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <h3 class="section-title">Merit Ranking Criteria</h3>
+                <p style="font-size: 14px; color: var(--slate-700); line-height: 1.5;">
+                    The merit list is calculated based on the following weighted criteria:
+                </p>
+                <ul class="list-disc" style="font-size: 14px; color: var(--slate-700); line-height: 1.6;">
+                    <li><strong>Entrance Score:</strong> 60% weightage</li>
+                    <li><strong>12th Grade Marks:</strong> 30% weightage</li>
+                    <li><strong>Age Bonus:</strong> 10% weightage (5 points for age ≤18, 3 points for age 19, 1 point
+                        for age ≥20)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="glass-card" style="overflow: hidden;">
+            <div style="overflow-x: auto;">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th onclick="handleSort('rank')">
+                                <div class="flex items-center gap-2">
+                                    Rank
+                                    <span id="icon-rank"></span>
+                                </div>
+                            </th>
+                            <th>Applicant Name</th>
+                            <th>Department</th>
+                            <th onclick="handleSort('marks12th')">
+                                <div class="flex items-center gap-2">
+                                    12th Marks
+                                    <span id="icon-marks12th"></span>
+                                </div>
+                            </th>
+                            <th onclick="handleSort('entranceScore')">
+                                <div class="flex items-center gap-2">
+                                    Entrance Score
+                                    <span id="icon-entranceScore"></span>
+                                </div>
+                            </th>
+                            <th>Age</th>
+                        </tr>
+                    </thead>
+                    <tbody id="meritTableBody">
+                        <!-- Rows rendered by JS -->
+                    </tbody>
+                </table>
+            </div>
+            <!-- Pagination Controls -->
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-top: 1px solid var(--border); background: white;">
+                <div style="color: var(--text-gray); font-size: 0.9rem;">
+                    Showing page <span id="pageIndicator">1</span>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-outline btn-sm" onclick="changePage(-1)" id="prevBtn"
+                        disabled>Previous</button>
+                    <button class="btn btn-outline btn-sm" onclick="changePage(1)" id="nextBtn" disabled>Next</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- API & State ---
+        const API_BASE = 'http://localhost:5000/api/merit-list';
+        let applicants = []; // Will be fetched from API
+        let sortField = 'rank';
+        let sortDirection = 'asc';
+        let currentPage = 1;
+        const itemsPerPage = 10;
+
+
+        // --- Init ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load Role Logic
+            const urlParams = new URLSearchParams(window.location.search);
+            const role = urlParams.get('role');
+            if (role) {
+                const links = ['nav-dashboard', 'nav-applicants', 'nav-merit-list', 'nav-allocation', 'nav-documents', 'nav-settings'];
+                links.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.href = `${el.href.split('?')[0]}?role=${role}`;
+                });
+                if (role === 'student') {
+                    document.title = 'Pacific Student - Merit List';
+                    document.querySelector('.logo-text').textContent = 'Student View';
+                }
+            }
+
+            // Initial Data Fetch
+            fetchMeritList();
+            lucide.createIcons();
+
+            // Real-time Sync
+            const socket = io('http://localhost:5000');
+            socket.on('merit_list_updated', () => {
+                fetchMeritList();
+            });
+        });
+
+        // --- API Functions ---
+        async function handleRefresh() {
+            const btn = document.getElementById('refreshBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i data-lucide="loader-2" class="animate-spin"></i>';
+                lucide.createIcons();
+            }
+
+            await fetchMeritList();
+
+            if (btn) {
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i data-lucide="refresh-cw"></i> Refresh';
+                    lucide.createIcons();
+                }, 500);
+            }
+        }
+
+        async function fetchMeritList() {
+            try {
+                const res = await fetch(API_BASE);
+                const json = await res.json();
+
+                if (json.success && json.data) {
+                    applicants = json.data;
+                    renderTable();
+                }
+            } catch (err) {
+                console.error('API Error', err);
+                document.getElementById('meritTableBody').innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:red;">Failed to Load Merit List. Ensure Backend is Running.</td></tr>`;
+            }
+        }
+
+        async function generateList() {
+            if (!confirm("This will re-calculate the merit list based on all VERIFIED applicants. Continue?")) return;
+
+            try {
+                const res = await fetch(`${API_BASE}/generate`, { method: 'POST' });
+                const json = await res.json();
+                if (res.ok) {
+                    alert(json.message);
+                    fetchMeritList();
+                } else {
+                    alert("Generation Failed");
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Generation Failed: Network Error");
+            }
+        }
+
+        function exportList() {
+            // Trigger download from backend
+            window.location.href = `${API_BASE}/export`;
+        }
+
+        // --- Render Functions ---
+        function renderTable() {
+            const tbody = document.getElementById('meritTableBody');
+            tbody.innerHTML = '';
+
+            // Render Data (Directly from Single Source of Truth)
+            const totalItems = applicants.length;
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+            // Validate currentPage
+            if (currentPage < 1) currentPage = 1;
+            if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const paginatedData = applicants.slice(start, end);
+
+            // Update UI Controls
+            document.getElementById('pageIndicator').innerText = `${currentPage} of ${totalPages || 1}`;
+            document.getElementById('prevBtn').disabled = currentPage === 1;
+            document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+
+            // Update Icons
+            document.querySelectorAll('thead span').forEach(el => el.innerHTML = '');
+            const activeIconContainer = document.getElementById(`icon-${sortField}`);
+            if (activeIconContainer) {
+                activeIconContainer.innerHTML = sortDirection === 'asc'
+                    ? `<i data-lucide="arrow-up" style="width:16px; height:16px;"></i>`
+                    : `<i data-lucide="arrow-down" style="width:16px; height:16px;"></i>`;
+            }
+
+            // Generate Rows
+            if (paginatedData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:var(--text-gray);">No data available</td></tr>`;
+                return;
+            }
+
+            paginatedData.forEach((applicant, index) => {
+                const tr = document.createElement('tr');
+                tr.style.backgroundColor = index % 2 === 0 ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.5)';
+
+                // Rank Badge Styling
+                const isTopRank = applicant.rank <= 3;
+                const rankClass = isTopRank ? 'rank-top' : 'rank-normal';
+
+                tr.innerHTML = `
+                    <td>
+                        <div class="flex items-center gap-2">
+                            <div class="rank-circle ${rankClass}">
+                                ${applicant.rank}
+                            </div>
+                        </div>
+                    </td>
+                    <td style="color: var(--slate-900); font-weight: 600;">${applicant.name}</td>
+                    <td style="color: var(--slate-600);">${applicant.department}</td>
+                    <td style="color: var(--slate-900);">${applicant.board_marks}%</td>
+                    <td style="color: var(--slate-900);">
+                        ${applicant.entrance_score === null ?
+                        '<span style="font-size:0.85em;color:#999;font-style:italic">Not Attempted</span>' :
+                        applicant.entrance_score}
+                    </td>
+                    <td style="color: var(--slate-600);">${applicant.age}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            lucide.createIcons();
+        }
+
+        function changePage(delta) {
+            currentPage += delta;
+            renderTable();
+        }
+
+        // --- Interactions ---
+        function handleSort(field) {
+            if (sortField === field) {
+                sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortField = field;
+                sortDirection = 'asc';
+            }
+            renderTable();
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+
+</html>

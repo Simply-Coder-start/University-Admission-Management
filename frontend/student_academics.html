@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pacific - Academics</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-body: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --primary: #0F172A;
+            --secondary: #3730A3;
+            --text-main: #0F172A;
+            --text-body: #64748B;
+            --font-head: 'Merriweather', serif;
+            --font-body: 'Inter', sans-serif;
+            --radius: 16px;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            --border: #E2E8F0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-body);
+        }
+
+        body {
+            background: var(--bg-body);
+            color: var(--text-body);
+            padding-top: 80px;
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 70px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: var(--font-head);
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.25rem;
+        }
+
+        .nav {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav a {
+            text-decoration: none;
+            color: var(--text-body);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav a.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 32px;
+            border: 1px solid rgba(0, 0, 0, 0.02);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        h1 {
+            font-family: var(--font-head);
+            color: var(--primary);
+            font-size: 2rem;
+        }
+
+        /* Chart Section */
+        .chart-section {
+            height: 250px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .semester-select {
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-weight: 500;
+            background: white;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        /* Table */
+        .academic-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 12px;
+        }
+
+        .academic-table th {
+            text-align: left;
+            padding: 12px 16px;
+            color: var(--text-body);
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .academic-table td {
+            background: #fff;
+            padding: 16px;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .academic-table td:first-child {
+            border-left: 1px solid var(--border);
+            border-top-left-radius: 12px;
+            border-bottom-left-radius: 12px;
+        }
+
+        .academic-table td:last-child {
+            border-right: 1px solid var(--border);
+            border-top-right-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+
+        .subject-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .subj-code {
+            font-size: 0.8rem;
+            color: var(--text-body);
+            font-weight: 600;
+        }
+
+        .subj-name {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1rem;
+        }
+
+        .faculty {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .faculty img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+        }
+
+        .faculty span {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .attendance-bar {
+            width: 120px;
+            height: 6px;
+            background: #E2E8F0;
+            border-radius: 3px;
+            position: relative;
+            margin-top: 6px;
+        }
+
+        .attendance-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: #10b981;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge.mint {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        .btn-icon {
+            background: none;
+            border: 1px solid var(--border);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-body);
+            transition: all 0.2s;
+        }
+
+        .btn-icon:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .footer-action {
+            margin-top: 32px;
+            text-align: right;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="brand">
+            <i data-lucide="landmark"></i> Pacific University
+        </div>
+        <ul class="nav">
+            <li><a href="student_dashboard.html">Overview</a></li>
+            <li><a href="student_academics.html" class="active">Academics</a></li>
+            <li><a href="student_fees.html">Fees</a></li>
+            <li><a href="student_documents.html">Documents</a></li>
+            <li><a href="student_settings.html">Settings</a></li>
+        </ul>
+        <div class="user-actions">
+            <i data-lucide="bell" style="cursor: pointer; color: var(--text-body);"></i>
+            <img src="https://ui-avatars.com/api/?name=Alex+Sterling&background=0F172A&color=fff"
+                style="width: 32px; height: 32px; border-radius: 50%;">
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="card">
+            <div class="page-header">
+                <h1>Academic Performance</h1>
+            </div>
+
+            <div class="chart-section">
+                <select class="semester-select" id="semSelect">
+                    <!-- Populated dynamically -->
+                </select>
+                <canvas id="gpaChart"></canvas>
+            </div>
+
+            <h3 style="margin-bottom: 16px; font-family: var(--font-head); font-size: 1.2rem;">Current Course Load</h3>
+            <table class="academic-table">
+                <thead>
+                    <tr>
+                        <th style="width: 250px;">Subject</th>
+                        <th style="width: 200px;">Faculty</th>
+                        <th>Credits</th>
+                        <th style="width: 200px;">Attendance</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="subjectsBody">
+                    <!-- Loaded dynamically -->
+                </tbody>
+                <tr>
+                    <td>
+                        <div class="subject-info">
+                            <span class="subj-code">CS101</span>
+                            <span class="subj-name">Algorithms</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="faculty">
+                            <img src="https://ui-avatars.com/api/?name=Dr.+Smith&background=random" alt="Prof">
+                            <span>Dr. Smith</span>
+                        </div>
+                    </td>
+                    <td style="font-weight: 600;">4</td>
+                    <td>
+                        <div style="font-size: 0.85rem; font-weight: 600; color: #10b981; margin-bottom: 2px;">92%
+                        </div>
+                        <div class="attendance-bar">
+                            <div class="attendance-fill" style="width: 92%;"></div>
+                        </div>
+                        <span class="badge mint" style="margin-top: 6px;">Eligible for Exam</span>
+                    </td>
+                    <td style="text-align: right;">
+                        <button class="btn-icon" title="Download Syllabus"><i data-lucide="download"
+                                width="16"></i></button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="subject-info">
+                            <span class="subj-code">CS102</span>
+                            <span class="subj-name">Data Structures</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="faculty">
+                            <img src="https://ui-avatars.com/api/?name=Prof.+Jane&background=random" alt="Prof">
+                            <span>Prof. Jane</span>
+                        </div>
+                    </td>
+                    <td style="font-weight: 600;">3</td>
+                    <td>
+                        <div style="font-size: 0.85rem; font-weight: 600; color: #10b981; margin-bottom: 2px;">88%
+                        </div>
+                        <div class="attendance-bar">
+                            <div class="attendance-fill" style="width: 88%;"></div>
+                        </div>
+                        <span class="badge mint" style="margin-top: 6px;">Eligible for Exam</span>
+                    </td>
+                    <td style="text-align: right;">
+                        <button class="btn-icon" title="Download Syllabus"><i data-lucide="download"
+                                width="16"></i></button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="subject-info">
+                            <span class="subj-code">CS105</span>
+                            <span class="subj-name">Database Systems</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="faculty">
+                            <img src="https://ui-avatars.com/api/?name=Dr.+Alan&background=random" alt="Prof">
+                            <span>Dr. Alan</span>
+                        </div>
+                    </td>
+                    <td style="font-weight: 600;">4</td>
+                    <td>
+                        <div style="font-size: 0.85rem; font-weight: 600; color: #f59e0b; margin-bottom: 2px;">72%
+                        </div>
+                        <div class="attendance-bar">
+                            <div class="attendance-fill" style="width: 72%; background: #f59e0b;"></div>
+                        </div>
+                        <span class="badge" style="background: #FEF3C7; color: #92400E; margin-top: 6px;">Warning</span>
+                    </td>
+                    <td style="text-align: right;">
+                        <button class="btn-icon" title="Download Syllabus"><i data-lucide="download"
+                                width="16"></i></button>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="footer-action">
+                <button class="btn-primary" id="btnDownloadReport">Download Report Card</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        const API_BASE = 'http://localhost:5000/api';
+        // Fallback ID for demo (Soumyadip)
+        const STUDENT_ID = localStorage.getItem('student_id') || '77094675-4748-4d9b-ab37-5cd134aa9b8f';
+
+        let academicData = null;
+        let chartInstance = null;
+
+        async function init() {
+            try {
+                const res = await fetch(`${API_BASE}/student/academics/${STUDENT_ID}`);
+                if (!res.ok) throw new Error("Failed to fetch academic data");
+                academicData = await res.json();
+
+                setupChart();
+                setupSemesterFilter();
+
+                // Show current semester by default
+                const currentSem = academicData.semesters.find(s => s.is_current) || academicData.semesters[academicData.semesters.length - 1];
+                renderSubjects(currentSem.subjects);
+            } catch (e) {
+                console.error("Error initializing academics:", e);
+                // Optional: Show error
+            }
+        }
+
+        function setupSemesterFilter() {
+            const select = document.getElementById('semSelect');
+            select.innerHTML = academicData.semesters.map(s =>
+                `<option value="${s.semester_number}">Semester ${s.semester_number}</option>`
+            ).join('');
+
+            // Set to current
+            const currentSem = academicData.semesters.find(s => s.is_current);
+            if (currentSem) select.value = currentSem.semester_number;
+            else select.value = academicData.semesters.length; // last one
+
+            select.addEventListener('change', (e) => {
+                const semNum = parseInt(e.target.value);
+                const semData = academicData.semesters.find(s => s.semester_number === semNum);
+                if (semData) renderSubjects(semData.subjects);
+            });
+        }
+
+        function setupChart() {
+            const ctx = document.getElementById('gpaChart').getContext('2d');
+            const labels = academicData.semesters.map(s => `Sem ${s.semester_number}`);
+            const dataPts = academicData.semesters.map(s => s.sgpa);
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'CGPA/SGPA',
+                        data: dataPts,
+                        borderColor: '#0F172A',
+                        backgroundColor: 'rgba(15, 23, 42, 0.05)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#0F172A',
+                        pointBorderWidth: 2,
+                        pointRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 2.0,
+                            max: 4.0, // Or dynamic max
+                            grid: { borderDash: [4, 4], color: '#E2E8F0' }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function renderSubjects(subjects) {
+            const tbody = document.getElementById('subjectsBody');
+            if (!subjects || subjects.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px;">No subjects found for this semester.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = subjects.map(sub => {
+                const color = sub.attendance_percentage >= 75 ? '#10b981' : (sub.attendance_percentage >= 60 ? '#f59e0b' : '#ef4444');
+                const badgeClass = sub.status === 'Eligible' ? 'mint' : 'warning'; // simple mapping
+                const badgeStyle = sub.status === 'Warning' ? 'background: #FEF3C7; color: #92400E;' : '';
+
+                return `
+                <tr>
+                    <td>
+                        <div class="subject-info">
+                            <span class="subj-code">${sub.code}</span>
+                            <span class="subj-name">${sub.name}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="faculty">
+                            <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(sub.faculty_name)}&background=random" alt="Prof">
+                            <span>${sub.faculty_name}</span>
+                        </div>
+                    </td>
+                    <td style="font-weight: 600;">${sub.credits}</td>
+                    <td>
+                        <div style="font-size: 0.85rem; font-weight: 600; color: ${color}; margin-bottom: 2px;">${sub.attendance_percentage}%</div>
+                        <div class="attendance-bar">
+                            <div class="attendance-fill" style="width: ${sub.attendance_percentage}%; background: ${color};"></div>
+                        </div>
+                        <span class="badge ${badgeClass}" style="margin-top: 6px; ${badgeStyle}">${sub.status}</span>
+                    </td>
+                    <td style="text-align: right;">
+                        <button class="btn-icon" title="Download Syllabus"><i data-lucide="download" width="16"></i></button>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        document.getElementById('btnDownloadReport').addEventListener('click', async () => {
+            // Functional: Open a new window or trigger print
+            // Or call the report card API (mocked mainly as json)
+            // For now, let's just alert the data
+            try {
+                const res = await fetch(`${API_BASE}/student/report-card/${STUDENT_ID}`);
+                const report = await res.json();
+                console.log("Report Card Data:", report);
+                alert("Report Card data fetched (check console). Starting print...");
+                window.print();
+            } catch (e) {
+                alert("Failed to fetch report card.");
+            }
+        });
+
+        // Start
+        init();
+    </script>
+</body>
+
+</html>

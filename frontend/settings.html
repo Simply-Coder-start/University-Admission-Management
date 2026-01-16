@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pacific Admin - Settings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #002147;
+            --primary-light: #003366;
+            --secondary: #D4AF37;
+            --text-main: #1f2937;
+            --text-gray: #6b7280;
+            --bg-body: #f9fafb;
+            --border: #e5e7eb;
+            --danger: #ef4444;
+            --success: #10b981;
+            --header-h: 70px;
+            --font-head: 'Playfair Display', serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-body);
+        }
+
+        body {
+            padding-top: var(--header-h);
+            background: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-h);
+            background: white;
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        .nav-inner {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-head);
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 5px;
+            list-style: none;
+        }
+
+        .nav-link {
+            padding: 8px 16px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-radius: 4px;
+            transition: 0.2s;
+            display: inline-block;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(0, 33, 71, 0.05);
+            color: var(--primary);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .badge-dot {
+            position: absolute;
+            top: 0;
+            right: -2px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+        }
+
+        .btn {
+            display: inline-block;
+            font-weight: 500;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid transparent;
+            padding: 0.375rem 0.75rem;
+            font-size: 0.875rem;
+            border-radius: 0.25rem;
+            transition: all 0.15s ease-in-out;
+        }
+
+        .btn-outline {
+            color: var(--primary);
+            border-color: var(--primary);
+            background: transparent;
+        }
+
+        .btn-outline:hover {
+            color: #fff;
+            background-color: var(--primary);
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: #003366;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: var(--font-head);
+            margin-bottom: 8px;
+        }
+
+        .page-desc {
+            color: var(--text-gray);
+            font-size: 0.95rem;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .glass-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            padding: 24px;
+        }
+
+        .card-header {
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            color: var(--text-gray);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        .toggle-switch {
+            width: 50px;
+            height: 26px;
+            border-radius: 13px;
+            background: #ccc;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: var(--success);
+        }
+
+        .toggle-knob {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: white;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: left 0.3s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle-switch.active .toggle-knob {
+            left: 26px;
+        }
+
+        .config-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .seat-input {
+            width: 80px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1024px) {
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-menu {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="nav-inner">
+            <a href="index.html" class="logo"><span>🏛️</span> Pacific Admissions</a>
+            <ul class="nav-menu">
+                <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+                <li><a href="applicants.html" class="nav-link">Applicants</a></li>
+                <li><a href="meritlist.html" class="nav-link">Merit List</a></li>
+                <li><a href="seatallocation.html" class="nav-link">Allocation</a></li>
+                <li><a href="documents.html" class="nav-link">Verification</a></li>
+                <li><a href="settings.html" class="nav-link active">Settings</a></li>
+            </ul>
+            <div class="user-menu">
+                <div class="notification-icon">🔔 <span class="badge-dot"></span></div>
+                <div>
+                    <div style="font-weight: 600; font-size: 0.9rem;">Admin User</div>
+                    <div style="font-size: 0.75rem; color: var(--text-gray);">Administrator</div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="handleLogout()">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <h2 class="page-title">Settings</h2>
+            <p class="page-desc">Manage system configuration and preferences</p>
+        </div>
+
+        <div class="settings-grid">
+            <!-- SECTION 1: PROFILE -->
+            <div class="glass-card">
+                <div class="card-header">
+                    <h3 class="card-title">Admin Profile</h3>
+                    <p class="card-desc">Manage your account settings</p>
+                </div>
+                <div style="display: flex; align-items: center; margin-bottom: 24px;">
+                    <button
+                        style="width: 80px; height: 80px; border-radius: 50%; background: #002147; color: white; border: none; font-size: 2rem;">AU</button>
+                    <div style="margin-left: 20px;">
+                        <div style="font-weight: 600; font-size: 1.1rem; margin-bottom: 4px;" id="displayName">Admin
+                            User</div>
+                        <div style="font-size: 0.85rem; color: var(--text-gray);">System Administrator</div>
+                    </div>
+                </div>
+                <div class="form-group"><label>Name</label><input type="text" id="profileName" value="Admin User"
+                        oninput="updateDisplayName()"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="profileEmail"
+                        value="admin@university.edu"></div>
+                <button class="btn-primary" onclick="handleSaveProfile()">Save Profile</button>
+            </div>
+
+            <!-- SECTION 2: SEAT CONFIGURATION -->
+            <div class="glass-card">
+                <div class="card-header">
+                    <h3 class="card-title">Seat Configuration (Transactional)</h3>
+                    <p class="card-desc">Safety checks enabled. Decreasing capacity below allocated count will fail.</p>
+                </div>
+                <div id="seat-configs">
+                    <!-- Dynamically Loaded -->
+                    <p style="color:#666; padding:20px;">Loading Seats...</p>
+                </div>
+                <button class="btn-primary" onclick="handleSaveSeats()" style="margin-top:20px;">Save
+                    Configuration</button>
+            </div>
+
+            <!-- SECTION 3: SYSTEM SETTINGS -->
+            <div class="glass-card">
+                <div class="card-header">
+                    <h3 class="card-title">System Settings</h3>
+                    <p class="card-desc">Global Toggles & Behavior</p>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div class="config-item">
+                        <div>
+                            <div style="font-weight: 600;">Email Notifications</div>
+                            <div style="font-size: 0.85rem; color: var(--text-gray);">Send automatic email notifications
+                            </div>
+                        </div>
+                        <div class="toggle-switch" onclick="toggleSwitch('enable_email_notifications', this)"
+                            id="sw-emails">
+                            <div class="toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="config-item">
+                        <div>
+                            <div style="font-weight: 600;">Auto Seat Allocation</div>
+                            <div style="font-size: 0.85rem; color: var(--text-gray);">Trigger allocation engine
+                                automatically (Req: Date >= Start)</div>
+                        </div>
+                        <div class="toggle-switch" onclick="toggleSwitch('auto_seat_allocation', this)" id="sw-alloc">
+                            <div class="toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="config-item">
+                        <div>
+                            <div style="font-weight: 600;">Auto Doc Verification</div>
+                            <div style="font-size: 0.85rem; color: var(--text-gray);">Enable AI-OCR Pipeline</div>
+                        </div>
+                        <div class="toggle-switch" onclick="toggleSwitch('auto_doc_verification', this)" id="sw-docs">
+                            <div class="toggle-knob"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 4: ADMISSION CYCLE -->
+            <div class="glass-card">
+                <div class="card-header">
+                    <h3 class="card-title">Admission Cycle</h3>
+                    <p class="card-desc">Global Timeline Configuration</p>
+                </div>
+                <div class="form-group"><label>Application Start Date</label><input type="date" id="date-start"></div>
+                <div class="form-group"><label>Application End Date</label><input type="date" id="date-end"></div>
+                <div class="form-group"><label>Merit List Publish Date</label><input type="date" id="date-merit"></div>
+                <div class="form-group"><label>Seat Allocation Start Date</label><input type="date" id="date-alloc">
+                </div>
+                <button class="btn-primary" onclick="handleSaveTimeline()">Save Timeline</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api/admin';
+
+        let systemSettings = {};
+
+        // --- Init ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSettings();
+            loadSeats(); // We'll mock initial load for seats if not provided by settings
+            lucide.createIcons();
+        });
+
+        // 1. Load System Settings
+        async function loadSettings() {
+            try {
+                const res = await fetch(`${API_BASE}/system-settings`);
+                if (res.ok) {
+                    const data = await res.json();
+                    systemSettings = data;
+
+                    // Populate Dates
+                    if (data.application_start_date) document.getElementById('date-start').value = data.application_start_date.split('T')[0];
+                    if (data.application_end_date) document.getElementById('date-end').value = data.application_end_date.split('T')[0];
+                    if (data.merit_publish_date) document.getElementById('date-merit').value = data.merit_publish_date.split('T')[0];
+                    if (data.allocation_start_date) document.getElementById('date-alloc').value = data.allocation_start_date.split('T')[0];
+
+                    // Populate Toggles
+                    updateToggle('sw-emails', data.enable_email_notifications);
+                    updateToggle('sw-alloc', data.auto_seat_allocation);
+                    updateToggle('sw-docs', data.auto_doc_verification);
+                }
+            } catch (e) { console.error("Settings Load Error", e); }
+        }
+
+        // 2. Load Seats (Mocking dept list for this UI version)
+        function loadSeats() {
+            const container = document.getElementById('seat-configs');
+            // Normally fetch GET /api/admin/seats-info
+            const depts = [
+                { id: 1, name: 'Computer Science', current: 120 },
+                { id: 2, name: 'Mechanical', current: 60 },
+                { id: 3, name: 'Civil', current: 60 },
+                { id: 4, name: 'Electrical', current: 60 }
+            ];
+
+            container.innerHTML = depts.map(d => `
+                <div class="config-item">
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 4px;">${d.name}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-gray);">ID: ${d.id}</div>
+                    </div>
+                    <input type="number" class="seat-input" id="seat-dept-${d.id}" value="${d.current}" min="0">
+                </div>
+            `).join('');
+        }
+
+        // --- Actions ---
+
+        // Toggle Logic
+        async function toggleSwitch(key, el) {
+            const isActive = el.classList.contains('active');
+            const newState = !isActive;
+
+            // Optimistic UI
+            el.classList.toggle('active');
+
+            try {
+                const res = await fetch(`${API_BASE}/system-settings`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ [key]: newState })
+                });
+
+                if (!res.ok) {
+                    const err = await res.json();
+                    alert(err.error || "Update Failed");
+                    // Revert
+                    el.classList.toggle('active');
+                } else {
+                    console.log("Toggle Updated");
+                }
+            } catch (e) {
+                alert("Connection Error");
+                el.classList.toggle('active');
+            }
+        }
+
+        function updateToggle(id, state) {
+            const el = document.getElementById(id);
+            if (state) el.classList.add('active');
+            else el.classList.remove('active');
+        }
+
+        async function handleSaveSeats() {
+            // Gather Data
+            const updates = [1, 2, 3, 4].map(id => ({
+                dept_id: id,
+                new_capacity: parseInt(document.getElementById(`seat-dept-${id}`).value)
+            }));
+
+            try {
+                const res = await fetch(`${API_BASE}/seats`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updates)
+                });
+                const json = await res.json();
+                if (res.ok) alert("Seats Configuration Saved!");
+                else alert("Error: " + json.error);
+            } catch (e) { alert("Save Failed"); }
+        }
+
+        async function handleSaveTimeline() {
+            const payload = {
+                start: document.getElementById('date-start').value,
+                end: document.getElementById('date-end').value,
+                merit: document.getElementById('date-merit').value,
+                allocation: document.getElementById('date-alloc').value
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/timeline`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) alert("Timeline Saved!");
+                else {
+                    const j = await res.json();
+                    alert("Error: " + j.error);
+                }
+            } catch (e) { alert("Save Failed"); }
+        }
+
+        function handleSaveProfile() {
+            alert('Profile Saved (Simulated)');
+        }
+
+        function updateDisplayName() {
+            document.getElementById('displayName').innerText = document.getElementById('profileName').value;
+        }
+
+        function handleLogout() {
+            if (confirm('Logout?')) window.location.href = 'index.html';
+        }
+    </script>
+</body>
+
+</html>
